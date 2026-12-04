@@ -1,0 +1,139 @@
+$ /usr/local/bin/python /root/repro/bench.py --out /tmp/out --sweep
+--- stdout ---
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "compute_capability": "9.0",
+  "sm_count": 132,
+  "gpu_mem_gb": 79.2,
+  "l2_cache_mb": 50.0,
+  "driver": "620.70.06",
+  "nvidia_smi_clocks": "1980 MHz, 2619 MHz, 700.00 W",
+  "nvcc": "Build cuda_13.0.r13.0/compiler.36424714_0",
+  "torch": "2.14.1+cu130",
+  "torch_cuda": "13.0",
+  "triton": "3.8.0",
+  "python": "3.12.1",
+  "host": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39"
+}
+Compiling upstream FuseLSE CUDA kernel...
+  done in 46.9s
+Sanity check vs fp64 passed for all methods.
+  eager                  9 kernel(s)/call      582.7 us  ['void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:', 'void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrappe', 'void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::maske']
+  fuselse                1 kernel(s)/call       89.4 us  ['void block_logsumexp_float_kernel<false>(float const*, float*, int, int)']
+  fuselse_robust         1 kernel(s)/call      120.7 us  ['void block_logsumexp_float_kernel<true>(float const*, float*, int, int)']
+  triton_online          1 kernel(s)/call       88.9 us  ['_lse_online_kernel']
+  torch_sum              1 kernel(s)/call       87.5 us  ['void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrappe']
+  compile                1 kernel(s)/call      168.9 us  ['triton_red_fused_logsumexp_0']
+  compile_max_autotune   1 kernel(s)/call      154.1 us  ['triton_red_fused_logsumexp_0']
+
+Claim cell B=512 N=128256, 10 seeds x (20 warmup + 200 timed)
+  eager                  0.5897 ms  [0.5895, 0.5898]      445 GB/s
+  fuselse                0.0915 ms  [0.0914, 0.0915]     2871 GB/s
+  fuselse_robust         0.1206 ms  [0.1205, 0.1208]     2178 GB/s
+  triton_online          0.0913 ms  [0.0910, 0.0914]     2878 GB/s
+  torch_sum              0.0900 ms  [0.0899, 0.0901]     2919 GB/s
+  compile                0.1670 ms  [0.1668, 0.1671]     1573 GB/s
+  compile_max_autotune   0.1552 ms  [0.1552, 0.1553]     1692 GB/s
+  jax_xla                0.1769 ms  [0.1765, 0.1831]     1485 GB/s
+
+Speedups: {
+  "fuselse_vs_compile": 1.8254214293595845,
+  "fuselse_robust_vs_compile": 1.3845035877580227,
+  "triton_online_vs_compile": 1.8298938630107353,
+  "compile_max_autotune_vs_compile": 1.0757780039572709,
+  "eager_vs_compile": 0.28321239109432716,
+  "jax_xla_vs_compile": 0.9438242452337325,
+  "fuselse_vs_compile_per_seed_range": [
+    1.8241408851835186,
+    1.8272279863636522
+  ],
+  "fuselse_vs_best_compile": 1.696838402202625,
+  "fuselse_vs_eager": 6.445415125751355,
+  "fuselse_vs_jax_xla": 1.9340692280134524,
+  "triton_online_vs_jax_xla": 1.9388078577676005
+}
+
+Sweep N=256
+  eager                  0.0704 ms
+  fuselse                0.0081 ms
+  fuselse_robust         0.0079 ms
+  triton_online          0.0239 ms
+  torch_sum              0.0103 ms
+  compile                0.0352 ms
+  compile_max_autotune   0.0355 ms
+  jax_xla                0.0524 ms
+
+Sweep N=1024
+  eager                  0.0694 ms
+  fuselse                0.0074 ms
+  fuselse_robust         0.0073 ms
+  triton_online          0.0233 ms
+  torch_sum              0.0101 ms
+  compile                0.0364 ms
+  compile_max_autotune   0.0364 ms
+  jax_xla                0.0624 ms
+
+Sweep N=4096
+  eager                  0.0708 ms
+  fuselse                0.0076 ms
+  fuselse_robust         0.0076 ms
+  triton_online          0.0244 ms
+  torch_sum              0.0102 ms
+  compile                0.0950 ms
+  compile_max_autotune   0.0991 ms
+  jax_xla                0.0505 ms
+
+Sweep N=16384
+  eager                  0.0924 ms
+  fuselse                0.0097 ms
+  fuselse_robust         0.0146 ms
+  triton_online          0.0241 ms
+  torch_sum              0.0105 ms
+  compile                0.0958 ms
+  compile_max_autotune   0.1006 ms
+  jax_xla                0.0646 ms
+
+Sweep N=65536
+  eager                  0.3162 ms
+  fuselse                0.0496 ms
+  fuselse_robust         0.0641 ms
+  triton_online          0.0490 ms
+  torch_sum              0.0485 ms
+  compile                0.3163 ms
+  compile_max_autotune   0.3163 ms
+  jax_xla                0.0996 ms
+
+Sweep N=128256
+  eager                  0.5897 ms
+  fuselse                0.0915 ms
+  fuselse_robust         0.1207 ms
+  triton_online          0.0914 ms
+  torch_sum              0.0900 ms
+  compile                0.1670 ms
+  compile_max_autotune   0.1552 ms
+  jax_xla                0.1765 ms
+
+Wrote /tmp/out/results.json and summary.md
+
+--- stderr ---
+USDT:2026-12-03 17:39:29 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:29 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-03 17:39:29 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:29 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-03 17:39:29 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:29 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-03 17:39:31 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:31 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-03 17:39:31 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:31 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-03 17:39:31 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:31 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-03 17:39:35 26:26 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-03 17:39:35 26:26 SyncActivityProfilerHandler.cpp:46] profiler_stop
+W1203 17:39:44.821000 26 site-packages/torch/_dynamo/convert_frame.py:2008] [0/8] torch._dynamo hit config.recompile_limit (8)
+W1203 17:39:44.821000 26 site-packages/torch/_dynamo/convert_frame.py:2008] [0/8]    function: 'eager' (/root/repro/bench.py:92)
+W1203 17:39:44.821000 26 site-packages/torch/_dynamo/convert_frame.py:2008] [0/8]    last reason: 0/7: tensor 'x' size mismatch at index 1. expected 1024, actual 4096
+W1203 17:39:44.821000 26 site-packages/torch/_dynamo/convert_frame.py:2008] [0/8] To log all recompilation reasons, use TORCH_LOGS="recompiles".
+W1203 17:39:44.821000 26 site-packages/torch/_dynamo/convert_frame.py:2008] [0/8] To diagnose recompilation issues, see https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html
+
+--- exit 0 after 88.8s ---

@@ -1,0 +1,21 @@
+[project]
+name = "repro-2610-33647-fuselse"
+version = "0.1.0"
+description = "Reproduction of 'Speeding up Log-Sum-Exp: Kernel Fusion at the Memory Wall' (NeurIPS 2026, arXiv 2610.33647)"
+requires-python = "==3.12.*"
+dependencies = [
+    "torch==2.14.1",
+    "numpy",
+    "ninja",
+]
+
+[dependency-groups]
+cloud = ["modal"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
