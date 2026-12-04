@@ -96,4 +96,4 @@ Each Modal run takes about 1.5 minutes of GPU time: kernel and compile builds, t
 
 ## Agent
 
-The agent was Claude Code (Claude Opus 5.5), run by a human who chose the paper, set up compute and approved spending. All experiments ran on **Modal**. Agent trace: [`Neurips-2026-MLIntern-Repro/repro-2610.33647-fuselse-trace`](https://huggingface.co/datasets/Neurips-2026-MLIntern-Repro/repro-2610.33647-fuselse-trace).
+The agent was Claude Code (Claude Opus 5.5), run by a human who chose the paper, set up compute and approved spending. All experiments ran on **Modal**. Agent trace: [`enseven/repro-2610.33647-fuselse-trace`](https://huggingface.co/datasets/enseven/repro-2610.33647-fuselse-trace).
