@@ -1,0 +1,60 @@
+$ /usr/local/bin/python /root/repro/bench.py --out /tmp/out
+--- stdout ---
+{
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "compute_capability": "9.0",
+  "sm_count": 132,
+  "gpu_mem_gb": 79.2,
+  "l2_cache_mb": 50.0,
+  "driver": "620.70.06",
+  "nvidia_smi_clocks": "1980 MHz, 2619 MHz, 700.00 W",
+  "nvcc": "Build cuda_12.8.r12.8/compiler.35583870_0",
+  "torch": "2.8.0+cu128",
+  "torch_cuda": "12.8",
+  "triton": "3.4.0",
+  "python": "3.12.1",
+  "host": "Linux-4.19.0-gvisor-x86_64-with-glibc2.39"
+}
+Compiling upstream FuseLSE CUDA kernel...
+  done in 40.7s
+Sanity check vs fp64 passed for all methods.
+  eager                  9 kernel(s)/call      582.7 us  ['void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:', 'void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrappe', 'void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::maske']
+  fuselse                1 kernel(s)/call       89.3 us  ['void block_logsumexp_float_kernel<false>(float const*, float*, int, int)']
+  fuselse_robust         1 kernel(s)/call      118.7 us  ['void block_logsumexp_float_kernel<true>(float const*, float*, int, int)']
+  triton_online          1 kernel(s)/call       93.4 us  ['_lse_online_kernel']
+  torch_sum              1 kernel(s)/call       87.7 us  ['void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrappe']
+  compile                1 kernel(s)/call      165.0 us  ['triton_red_fused_logsumexp_0']
+  compile_max_autotune   1 kernel(s)/call      166.1 us  ['triton_red_fused_logsumexp_0']
+
+Claim cell B=512 N=128256, 10 seeds x (20 warmup + 200 timed)
+  eager                  0.5899 ms  [0.5873, 0.5903]      445 GB/s
+  fuselse                0.0919 ms  [0.0918, 0.0921]     2858 GB/s
+  fuselse_robust         0.1207 ms  [0.1203, 0.1208]     2176 GB/s
+  triton_online          0.0962 ms  [0.0961, 0.0963]     2731 GB/s
+  torch_sum              0.0903 ms  [0.0901, 0.0904]     2910 GB/s
+  compile                0.1672 ms  [0.1672, 0.1673]     1571 GB/s
+  compile_max_autotune   0.1672 ms  [0.1670, 0.1674]     1571 GB/s
+  jax_xla                0.1776 ms  [0.1769, 0.1838]     1479 GB/s
+
+Speedups: {
+  "fuselse_vs_compile": 1.8190667128883466,
+  "fuselse_robust_vs_compile": 1.3850848667083446,
+  "triton_online_vs_compile": 1.7381107467959165,
+  "compile_max_autotune_vs_compile": 1.0002378576222728,
+  "eager_vs_compile": 0.28341484913143256,
+  "jax_xla_vs_compile": 0.9414120634014503,
+  "fuselse_vs_compile_per_seed_range": [
+    1.8155070136789548,
+    1.820569397205347
+  ],
+  "fuselse_vs_best_compile": 1.8186341368967605,
+  "fuselse_vs_eager": 6.418388868696014,
+  "fuselse_vs_jax_xla": 1.9322747005342276,
+  "triton_online_vs_jax_xla": 1.8462805123995174
+}
+
+Wrote /tmp/out/results.json and summary.md
+
+--- stderr ---
+
+--- exit 0 after 66.8s ---

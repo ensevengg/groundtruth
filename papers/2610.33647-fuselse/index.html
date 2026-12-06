@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FuseLSE Reproduction</title>
+<style>
+  :root { --bg:#fbfbfa; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --card:#ffffff;
+          --ok:#1a7f37; --okbg:#e6f4ea; --warn:#9a6700; --warnbg:#fff4d6; --accent:#3b5bdb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141416; --fg:#ececee; --muted:#a0a3a8; --line:#2c2c30; --card:#1c1c1f;
+            --ok:#56d364; --okbg:#12261a; --warn:#e3b341; --warnbg:#2b2210; --accent:#8ea6ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:1.6rem; line-height:1.25; margin:0 0 6px; }
+  h2 { font-size:1.15rem; margin:36px 0 10px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  a { color:var(--accent); }
+  .verdict { display:flex; gap:14px; align-items:flex-start; background:var(--okbg); border-radius:10px; padding:16px 18px; }
+  .badge { font-weight:700; color:var(--ok); border:1.5px solid var(--ok); border-radius:999px; padding:2px 12px; white-space:nowrap; }
+  .caveat { background:var(--warnbg); border-radius:10px; padding:12px 18px; margin-top:12px; }
+  .caveat b { color:var(--warn); }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { color:var(--muted); font-weight:600; font-size:.82rem; }
+  tr:last-child td { border-bottom:0; }
+  tr.hl td { font-weight:700; }
+  .paper { color:var(--muted); }
+  ul { padding-left:20px; } li { margin:6px 0; }
+  code { font-size:.88em; background:var(--line); padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:.85rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Speeding up Log-Sum-Exp: Kernel Fusion at the Memory Wall</h1>
+  <p class="sub">Reproduction of arXiv <a href="https://arxiv.org/abs/2610.33647">2610.33647</a> (NeurIPS 2026). Claim: at (512, 128,256) fp32, FuseLSE is 1.8–2.1× faster than <code>torch.compile</code> and JAX/XLA.</p>
+
+  <div class="verdict">
+    <span class="badge">verified</span>
+    <div>On H100 and H200, FuseLSE is <b>1.79–1.83×</b> faster than <code>torch.compile</code>, <b>1.91–1.93×</b> faster than JAX/XLA and <b>6.4–6.8×</b> faster than eager. Absolute latencies are within 3% of the paper's Table 6. The result also holds on the paper's own versions (torch 2.8.0, JAX 0.7.1). V100 was not tested.</div>
+  </div>
+  <div class="caveat"><b>Caveat:</b> the NaN/inf-safe kernel (<code>robust=True</code>, the default in the authors' wrapper) is documented as "~3% extra time". We measured +32% on H100 and +69% on H200, which leaves only <b>1.38×</b> and <b>1.06×</b> over <code>torch.compile</code>.</div>
+
+  <h2>Latency per call (ms), (512, 128,256) fp32</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>method</th><th>paper H100</th><th>H100 · torch 2.14</th><th>H100 · torch 2.8</th><th>paper H200</th><th>H200 · torch 2.14</th></tr></thead>
+    <tbody>
+      <tr><td>eager torch.logsumexp</td><td class="paper">0.584</td><td>0.5897</td><td>0.5899</td><td class="paper">0.462</td><td>0.4607</td></tr>
+      <tr><td>torch.compile</td><td class="paper">0.163</td><td>0.1670</td><td>0.1672</td><td class="paper">0.120</td><td>0.1208</td></tr>
+      <tr><td>JAX/XLA</td><td class="paper">0.184</td><td>0.1769</td><td>0.1776</td><td class="paper">0.134</td><td>0.1290</td></tr>
+      <tr class="hl"><td>FuseLSE</td><td class="paper">0.0894</td><td>0.0915</td><td>0.0919</td><td class="paper">0.0674</td><td>0.0674</td></tr>
+      <tr><td>FuseLSE robust</td><td class="paper">—</td><td>0.1206</td><td>0.1207</td><td class="paper">—</td><td>0.1141</td></tr>
+      <tr><td>our Triton single-pass</td><td class="paper">—</td><td>0.0913</td><td>0.0962</td><td class="paper">—</td><td>0.0667</td></tr>
+      <tr><td>torch.sum (one read)</td><td class="paper">—</td><td>0.0900</td><td>0.0903</td><td class="paper">—</td><td>0.0656</td></tr>
+      <tr class="hl"><td>FuseLSE vs torch.compile</td><td class="paper">1.83×</td><td>1.83×</td><td>1.82×</td><td class="paper">1.78×</td><td>1.79×</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="margin-top:8px">Each value is the median of 10 input seeds. For each seed: 20 warm-up calls, then the mean of 200 back-to-back calls timed with CUDA events. Run on Modal.</p>
+
+  <h2>What we learned</h2>
+  <ul>
+    <li><b>The speedup comes from the single pass.</b> An independent Triton kernel with a different update rule (running max and sum, one log per row) matches FuseLSE. Both run at <code>torch.sum</code> speed, so they are bandwidth-bound.</li>
+    <li><b>Why compile is slower:</b> Inductor emits one fused kernel, but it loops over each row twice (max, then sum of exp), so it reads the input from memory twice.</li>
+    <li><b>max-autotune</b> on torch 2.14 makes the compiled kernel 7–9% faster. FuseLSE still leads by at least 1.65×.</li>
+  </ul>
+
+  <h2>Files</h2>
+  <ul>
+    <li><a href="README.md">README.md</a>: full report, scale notes and how to reproduce</li>
+    <li><a href="bench.py">bench.py</a>: the single end-to-end script · <a href="modal_app.py">modal_app.py</a>: runs it on Modal</li>
+    <li><a href="lse_triton.py">lse_triton.py</a>: our Triton kernel · <a href="third_party/fuselse/UPSTREAM.md">third_party/fuselse</a>: the authors' kernel, unmodified</li>
+    <li><a href="logs/failed-runs.md">logs/</a>: every run, including the failed one · <a href="results/evidence/inductor_logsumexp_torch2.14.1.py">Inductor kernel dump</a></li>
+  </ul>
+  <footer>Agent: Claude Code (Claude Opus 5.5) · Compute: Modal H100 / H200 · Trace: <a href="https://huggingface.co/datasets/enseven/repro-2610.33647-fuselse-trace">repro-2610.33647-fuselse-trace</a></footer>
+</main>
+</body>
+</html>

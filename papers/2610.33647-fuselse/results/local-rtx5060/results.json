@@ -1,0 +1,258 @@
+{
+  "paper": "arXiv 2610.33647",
+  "claim": "FuseLSE 1.8-2.1x faster than torch.compile at (512,128256) fp32",
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "compute_capability": "12.0",
+    "sm_count": 26,
+    "gpu_mem_gb": 7.6,
+    "l2_cache_mb": 32.0,
+    "driver": "620.73.04",
+    "nvidia_smi_clocks": "3090 MHz, 12001 MHz, [N/A]",
+    "nvcc": "Build cuda_13.5.r13.5/compiler.39125733_0",
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "triton": "3.8.0",
+    "python": "3.12.14",
+    "host": "Linux-7.3.6-3-cachyos-x86_64-with-glibc2.44"
+  },
+  "config": {
+    "B": 512,
+    "N": 128256,
+    "seeds": 5,
+    "warmup": 20,
+    "iters": 200,
+    "sweep": false,
+    "sweep_seeds": 3,
+    "skip_compile": false,
+    "skip_jax": false,
+    "out": "results/local-rtx5060"
+  },
+  "kernel_structure": {
+    "eager": {
+      "kernels_per_call": 9,
+      "profiled_device_us": 5806.32,
+      "kernel_names": [
+        "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:",
+        "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrappe",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::maske",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, ",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::AbsFunctor<float>, std::arra",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std:",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::exp_kernel_cuda(at::TensorIt",
+        "void at::native::vectorized_elementwise_kernel<4, at::native::log_kernel_cuda(at::TensorIt"
+      ]
+    },
+    "fuselse": {
+      "kernels_per_call": 1,
+      "profiled_device_us": 945.47,
+      "kernel_names": [
+        "void block_logsumexp_float_kernel<false>(float const*, float*, int, int)"
+      ]
+    },
+    "fuselse_robust": {
+      "kernels_per_call": 1,
+      "profiled_device_us": 941.03,
+      "kernel_names": [
+        "void block_logsumexp_float_kernel<true>(float const*, float*, int, int)"
+      ]
+    },
+    "triton_online": {
+      "kernels_per_call": 1,
+      "profiled_device_us": 725.94,
+      "kernel_names": [
+        "_lse_online_kernel"
+      ]
+    },
+    "torch_sum": {
+      "kernels_per_call": 1,
+      "profiled_device_us": 730.22,
+      "kernel_names": [
+        "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrappe"
+      ]
+    },
+    "compile": {
+      "kernels_per_call": 1,
+      "profiled_device_us": 1180.89,
+      "kernel_names": [
+        "triton_red_fused_logsumexp_0"
+      ]
+    },
+    "compile_max_autotune": {
+      "kernels_per_call": 1,
+      "profiled_device_us": 1679.14,
+      "kernel_names": [
+        "triton_red_fused_logsumexp_0"
+      ]
+    }
+  },
+  "claim_cell": {
+    "eager": {
+      "median_ms": 4.469006652832031,
+      "min_ms": 4.440068054199219,
+      "max_ms": 4.494660339355469,
+      "stdev_ms": 0.019348538533239455,
+      "per_seed_ms": [
+        4.440068054199219,
+        4.494660339355469,
+        4.470618591308594,
+        4.469006652832031,
+        4.468471069335937
+      ],
+      "effective_gbps_1read": 58.776000217754095,
+      "accuracy_vs_fp64": {
+        "max_abs": 3.382559432552057e-07,
+        "p95_abs": 2.597253766722929e-07,
+        "median_rel_pct": 1.5577721556105206e-06
+      }
+    },
+    "fuselse": {
+      "median_ms": 0.6971633911132813,
+      "min_ms": 0.696668472290039,
+      "max_ms": 0.7125254058837891,
+      "stdev_ms": 0.007173115453376106,
+      "per_seed_ms": [
+        0.7125254058837891,
+        0.7062916564941406,
+        0.6971633911132813,
+        0.696668472290039,
+        0.6970184326171875
+      ],
+      "effective_gbps_1read": 376.77012210946543,
+      "accuracy_vs_fp64": {
+        "max_abs": 3.3631411824330826e-06,
+        "p95_abs": 3.065487520892418e-06,
+        "median_rel_pct": 3.8242114249493246e-05
+      }
+    },
+    "fuselse_robust": {
+      "median_ms": 0.7227776336669922,
+      "min_ms": 0.72121826171875,
+      "max_ms": 0.7326719665527344,
+      "stdev_ms": 0.0059667050134873416,
+      "per_seed_ms": [
+        0.7325688171386718,
+        0.7326719665527344,
+        0.7227776336669922,
+        0.72121826171875,
+        0.7213563537597656
+      ],
+      "effective_gbps_1read": 363.417908586005,
+      "accuracy_vs_fp64": {
+        "max_abs": 3.3631411824330826e-06,
+        "p95_abs": 3.065487520892418e-06,
+        "median_rel_pct": 3.8242114249493246e-05
+      }
+    },
+    "triton_online": {
+      "median_ms": 0.6968920135498047,
+      "min_ms": 0.696418228149414,
+      "max_ms": 0.7308148956298828,
+      "stdev_ms": 0.014814387596129394,
+      "per_seed_ms": [
+        0.7308148956298828,
+        0.7059468841552734,
+        0.6968920135498047,
+        0.6965331268310547,
+        0.696418228149414
+      ],
+      "effective_gbps_1read": 376.9168406192788,
+      "accuracy_vs_fp64": {
+        "max_abs": 3.3618894335063487e-07,
+        "p95_abs": 2.576134399134844e-07,
+        "median_rel_pct": 1.5577721556105206e-06
+      }
+    },
+    "torch_sum": {
+      "median_ms": 0.6955512237548828,
+      "min_ms": 0.6954370880126953,
+      "max_ms": 0.7587646484375,
+      "stdev_ms": 0.027537098885035007,
+      "per_seed_ms": [
+        0.7587646484375,
+        0.7050800323486328,
+        0.6955512237548828,
+        0.6954370880126953,
+        0.6955035400390625
+      ],
+      "effective_gbps_1read": 377.6434100453354,
+      "accuracy_vs_fp64": null
+    },
+    "compile": {
+      "median_ms": 1.1743236541748048,
+      "min_ms": 1.1736160278320313,
+      "max_ms": 1.2164828491210937,
+      "stdev_ms": 0.018784476295239147,
+      "per_seed_ms": [
+        1.2164828491210937,
+        1.176075210571289,
+        1.1736160278320313,
+        1.1743236541748048,
+        1.174108123779297
+      ],
+      "effective_gbps_1read": 223.67797418215,
+      "accuracy_vs_fp64": {
+        "max_abs": 3.382559432552057e-07,
+        "p95_abs": 2.578961440402594e-07,
+        "median_rel_pct": 1.5577721556105206e-06
+      }
+    },
+    "compile_max_autotune": {
+      "median_ms": 1.2855104064941407,
+      "min_ms": 1.2852455139160157,
+      "max_ms": 1.2864164733886718,
+      "stdev_ms": 0.0005196304231114429,
+      "per_seed_ms": [
+        1.2864164733886718,
+        1.286070556640625,
+        1.2855104064941407,
+        1.2852455139160157,
+        1.2852676391601563
+      ],
+      "effective_gbps_1read": 204.33155163353183,
+      "accuracy_vs_fp64": {
+        "max_abs": 3.382559432552057e-07,
+        "p95_abs": 2.578961440402594e-07,
+        "median_rel_pct": 1.5577721556105206e-06
+      }
+    }
+  },
+  "speedups": {
+    "fuselse_vs_compile": 1.684431037463914,
+    "fuselse_robust_vs_compile": 1.6247371244969306,
+    "triton_online_vs_compile": 1.6850869737953735,
+    "compile_max_autotune_vs_compile": 0.9135076995428097,
+    "eager_vs_compile": 0.262770621169389,
+    "fuselse_vs_compile_per_seed_range": [
+      1.6651410217827567,
+      1.707283472386806
+    ],
+    "fuselse_vs_best_compile": 1.684431037463914,
+    "fuselse_vs_eager": 6.410271551544891
+  },
+  "sweep": {},
+  "paper_table6_ms": {
+    "V100": {
+      "eager": 1.936,
+      "compile": 0.605,
+      "xla": 0.651,
+      "fuselse": 0.31
+    },
+    "H100": {
+      "eager": 0.584,
+      "compile": 0.163,
+      "xla": 0.184,
+      "fuselse": 0.0894
+    },
+    "H200": {
+      "eager": 0.462,
+      "compile": 0.12,
+      "xla": 0.134,
+      "fuselse": 0.0674
+    },
+    "B300": {
+      "eager": 0.366,
+      "fuselse": 0.0546
+    }
+  }
+}
