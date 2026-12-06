@@ -15,7 +15,11 @@ short_description: Reproducing FuseLSE's 1.8-2.1x speedup over torch.compile
 
 ## Takeaway
 
-<!-- Written by the participant. -->
+tldr; Instead of torch.compile's kernel running twice through a row of data, to find the max in one go and calculate the sum in another, FuseLSE uses a one pass kernel, by maintaining a running sum and max together and update the values (max replaced, sum rescaled) if a new, bigger max is discovered along the way.
+
+The paper claims that the FuseLSE kernel at 512 × 128,256, float32 beats torch.compile and JAX/XLA by 1.8-2.1x. From our runs on Modal's H100 and H200, we can confirm that the claim holds. 
+
+We wrote our own one-pass Triton kernel to test alongside the FuseLSE kernel as well, and it ran just as fast. FuseLSE landed at 0.0915ms compared to our Triton kernel landing at 0.0913ms on an H100 (FuseLSE took 0.0674ms and our Triton kernel took 0.0667ms on the H200). **The speedup comes from reading the data once**, unlike the compiler's two pass technique. We could not test the paper's claim on the V100 since Modal doesn't offer that GPU.
 
 ## The claim (from the hackathon claim card)
 
