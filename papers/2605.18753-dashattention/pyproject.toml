@@ -1,0 +1,23 @@
+[project]
+name = "repro-2605-18753-dashattention"
+version = "0.1.0"
+description = "Reproduction of 'DashAttention: Differentiable and Adaptive Sparse Hierarchical Attention' (NeurIPS 2026, arXiv 2605.18753), Table 5 kernel speedups"
+requires-python = "==3.12.*"
+dependencies = [
+    # Paper App. B.2 efficiency stack: PyTorch 2.10.0, Triton 3.6.0
+    "torch==2.10.0",
+    "triton==3.6.0",
+    "numpy",
+    "pytest",
+]
+
+[dependency-groups]
+cloud = ["modal"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

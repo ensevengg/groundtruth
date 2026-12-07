@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /home/enseven/Documents/code/groundtruth/papers/2605.18753-dashattention/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/enseven/Documents/code/groundtruth/papers/2605.18753-dashattention
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/test_correctness.py::test_stage0_summaries[1024] PASSED
+tests/test_correctness.py::test_stage0_summaries[2048] PASSED
+tests/test_correctness.py::test_stage0_summaries[2000] PASSED
+tests/test_correctness.py::test_stage1_routing_support_and_prior[1.0] gamma=1.0: support disagreement 0.00e+00, kernel sparsity 0.176, exact sparsity 0.176
+PASSED
+tests/test_correctness.py::test_stage1_routing_support_and_prior[4.0] gamma=4.0: support disagreement 0.00e+00, kernel sparsity 0.368, exact sparsity 0.368
+PASSED
+tests/test_correctness.py::test_stage1_routing_support_and_prior[16.0] gamma=16.0: support disagreement 0.00e+00, kernel sparsity 0.433, exact sparsity 0.433
+PASSED
+tests/test_correctness.py::test_stage2_masked_attention[1000000.0] PASSED
+tests/test_correctness.py::test_stage2_masked_attention[1.0] PASSED
+tests/test_correctness.py::test_stage2_all_ones_mask_equals_dense_causal PASSED
+tests/test_correctness.py::test_prefill_end_to_end[1.0] gamma=1.0: rel err 3.79e-03, exact causal sparsity 0.176
+gamma=1.0: routed-chunk count mismatch 6.74e-04 (relative)
+PASSED
+tests/test_correctness.py::test_prefill_end_to_end[8.0] gamma=8.0: rel err 1.63e-02, exact causal sparsity 0.411
+gamma=8.0: routed-chunk count mismatch 1.81e-03 (relative)
+PASSED
+tests/test_correctness.py::test_decode_matches_prefill_last_row[2048] PASSED
+tests/test_correctness.py::test_decode_matches_prefill_last_row[2049] PASSED
+tests/test_correctness.py::test_decode_matches_prefill_last_row[2100] PASSED
+
+============================= 14 passed in 19.68s ==============================
