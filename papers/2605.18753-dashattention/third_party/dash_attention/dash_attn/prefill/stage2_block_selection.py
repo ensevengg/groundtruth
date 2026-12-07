@@ -75,8 +75,10 @@ def _entmax_prefill_kernel(
     hq_offs = pid_hkv * GROUPS + offs_m   # [BLOCK_M]
 
     # Base pointers into SCORES for this (b, n) pair
-    s_base     = SCORES + pid_b * stride_sb + pid_n * stride_sn
-    s_row_ptrs = s_base + hq_offs[:, None] * stride_sh   # [BLOCK_M, 1]
+    # REPRO PATCH (int64 offsets): SCORES is [B, Hq, N, N/64]; at N=96K that is 4.8e9 elements, so the
+    # int32 offset hq * stride_sh overflows and the upstream kernel faults (illegal memory access).
+    s_base     = SCORES + pid_b.to(tl.int64) * stride_sb + pid_n.to(tl.int64) * stride_sn
+    s_row_ptrs = s_base + hq_offs[:, None].to(tl.int64) * stride_sh   # [BLOCK_M, 1]
 
     # Number of BLOCK_N-sized tiles that may contain causally valid chunks
     n_tiles_causal = tl.cdiv(QUERY_CHUNK, BLOCK_N)

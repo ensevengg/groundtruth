@@ -1,0 +1,16 @@
+ csrc/cutlass | 2 +-
+ setup.py     | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+  Created wheel for infllm_v2: filename=infllm_v2-0.0.0-cp312-cp312-linux_x86_64.whl size=5356392 sha256=85c5a683085b8bea43f2f87666b3d5d3aa5d2735d9115314f8e893abf40ca5e7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-y5kz1_pl/wheels/8f/63/1c/290b4ea1bb627825e9130f39004398868b49a3e525b4bbd5a9
+Successfully built infllm_v2
+Installing collected packages: infllm_v2
+Successfully installed infllm_v2-0.0.0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<repo>/papers/2605.18753-dashattention/.build/infllmv2_cuda_impl/infllm_v2/__init__.py", line 3, in <module>
+    from .blockmask_to_uint64 import blockmask_to_uint64
+  File "<repo>/papers/2605.18753-dashattention/.build/infllmv2_cuda_impl/infllm_v2/blockmask_to_uint64.py", line 3, in <module>
+    from . import C
+ImportError: cannot import name 'C' from partially initialized module 'infllm_v2' (most likely due to a circular import) (<repo>/papers/2605.18753-dashattention/.build/infllmv2_cuda_impl/infllm_v2/__init__.py)
+INFLLM_V2_ARCHS=120 MAX_JOBS=2 PYTHON=$PWD/.venv/bin/python BUILD_LOG=   7.69s user 1.76s system 5% cpu 3:00.39 total

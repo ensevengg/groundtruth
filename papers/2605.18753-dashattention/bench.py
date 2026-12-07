@@ -3,18 +3,19 @@
 Setup from the paper (Sec. 5.2 / App. B.2): bf16, 32 query heads, 2 KV heads, head dim 128,
 chunk 64; N in {16K, 32K, 64K, 96K}; chunk sparsity s in {75, 87.5, 93.75}%; top-k baselines use
 k = (1 - s) * N / 64; DashAttention's Stage 2 mask is a random bit-packed mask at the target
-sparsity. Prefill batch 1, decode batch 24. Timed with triton.testing.do_bench.
+sparsity. Prefill batch 1, decode batch 24. Each kernel wrapped in torch.compile, timed with
+triton.testing.do_bench.
 
-Backends (each is skipped with a note if it can't be imported on this machine):
-  dense      FlashAttention-3 if importable, else torch SDPA flash backend (FA2; laptop dev only)
-  da_stage2  DashAttention Stage 2 only (masked attention over a random mask)
-  da_full    DashAttention Stage 0 + Stage 1 + Stage 2 (routing is computed and paid for,
-             but Stage 2 consumes the random mask so sparsity is exactly the target)
-  infllmv2   official InfLLMv2 kernel          (added in step 3, H100)
-  nsa        open-source NSA Triton kernel     (added in step 3, H100)
+Backends (a backend that can't be imported/run here is recorded as skipped, not silently dropped):
+  dense      FlashAttention-3 (HF kernels hub) on Hopper; elsewhere torch SDPA flash (FA2, dev only)
+  da_full    DashAttention Stage 0 + Stage 1 + Stage 2. Routing is computed and paid for, but
+             Stage 2 consumes the random mask so sparsity is exactly the target. = paper setup.
+  da_stage2  DashAttention Stage 2 only (diagnostic: how much of the time is routing)
+  infllmv2   official InfLLMv2 CUDA kernels, full selection pipeline (see baselines.py)
+  nsa        open-source NSA Triton kernels, compressed attention + top-k sparse attention
 
-    uv run python bench.py --mode prefill --ns 16384 --sparsities 0.75
-    uv run python bench.py --mode decode  --ns 16384,32768
+    uv run --group baselines python bench.py --mode prefill --ns 16384 --sparsities 0.75
+    uv run --group baselines python bench.py --mode decode  --ns 16384,32768
 """
 
 import argparse
@@ -24,6 +25,7 @@ import platform
 import statistics
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import torch
@@ -32,30 +34,28 @@ from triton.testing import do_bench
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "third_party" / "dash_attention"))
+sys.path.insert(0, str(HERE))
 from dash_attn import decoding, prefill  # noqa: E402
+import baselines as bl  # noqa: E402
 
 DT = torch.bfloat16
 DEV = "cuda"
 
 
 # --------------------------------------------------------------------------- dense baseline
-def dense_backend():
-    """Return (name, fn(q, k, v, causal) -> out) for the dense reference. q/k/v in [B, H, N, D]."""
-    try:
-        from flash_attn_interface import flash_attn_func  # FA3 (Hopper build)
-
-        def fa3(q, k, v, causal):
-            # FA3 wants [B, N, H, D]; transposes are views, but FA3 needs contiguous last dim only.
-            return flash_attn_func(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2), causal=causal)
-        return "fa3", fa3, "pre-transposed"
-    except Exception:
-        pass
+def pick_dense():
+    """FA3 on Hopper (the paper's baseline); torch SDPA flash backend (FA2) elsewhere."""
+    if torch.cuda.get_device_capability()[0] == 9:
+        bl.load_fa3()  # fail loudly on Hopper: an FA2 fallback there would silently change the claim
+        return "fa3", bl.fa3_prefill, bl.fa3_decode
     from torch.nn.attention import SDPBackend, sdpa_kernel
 
     def sdpa(q, k, v, causal):
-        with sdpa_kernel([SDPBackend.FLASH_ATTENTION]):
-            return torch.nn.functional.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
-    return "sdpa_flash(FA2)", sdpa, "bhnd"
+        def run():
+            with sdpa_kernel([SDPBackend.FLASH_ATTENTION]):
+                return torch.nn.functional.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+        return run
+    return "sdpa_flash(FA2)", (lambda q, k, v: sdpa(q, k, v, True)), (lambda q, k, v: sdpa(q, k, v, False))
 
 
 # --------------------------------------------------------------------------- random masks
@@ -137,89 +137,99 @@ def timeit(fn, repeats, warmup_ms, rep_ms, label=""):
             "std_ms": statistics.pstdev(ts) if len(ts) > 1 else 0.0, "all_ms": ts}
 
 
-def run_prefill(N, sparsities, a, dense_name, dense_fn, dense_layout, gen):
+def bench_one(rows, base, label, build, a, t_dense=None):
+    """Build a backend closure, time it, append a row. Errors become rows, never crashes."""
+    try:
+        fn = build()
+        t = timeit(fn, a.repeats, a.warmup, a.rep, label)
+        row = {**base, **t}
+        if t_dense is not None:
+            row["speedup_vs_dense"] = t_dense["median_ms"] / t["median_ms"]
+        rows.append(row)
+        sp = f"  ({row['speedup_vs_dense']:.2f}x)" if t_dense is not None else ""
+        print(f"  {label:<34s} {t['median_ms']:9.3f} ms{sp}", flush=True)
+        return t
+    except Exception as e:  # noqa: BLE001
+        msg = f"{type(e).__name__}: {str(e)[:300]}"
+        rows.append({**base, "error": msg, "traceback": traceback.format_exc()[-2000:]})
+        print(f"  {label:<34s} ERROR {msg[:120]}", flush=True)
+        return None
+    finally:
+        torch.cuda.empty_cache()
+
+
+def run_prefill(N, sps, a, dense, rows, gen):
     B, Hq, Hkv, D, C = 1, a.hq, a.hkv, a.d, a.chunk
     q = torch.randn(B, Hq, N, D, device=DEV, dtype=DT)
     k = torch.randn(B, Hkv, N, D, device=DEV, dtype=DT)
     v = torch.randn(B, Hkv, N, D, device=DEV, dtype=DT)
     hc = torch.randn(Hkv, D, device=DEV, dtype=DT) * 0.1
-    rows = []
-
-    if dense_layout == "pre-transposed":
-        qt, kt, vt = (x.transpose(1, 2).contiguous() for x in (q, k, v))
-        from flash_attn_interface import flash_attn_func
-        dense_call = lambda: flash_attn_func(qt, kt, vt, causal=True)  # noqa: E731
-    else:
-        dense_call = lambda: dense_fn(q, k, v, True)  # noqa: E731
-    t_dense = timeit(dense_call, a.repeats, a.warmup, a.rep, f"{dense_name} N={N}")
-    rows.append({"mode": "prefill", "N": N, "backend": dense_name, "s": 0.0, **t_dense})
-    print(f"[prefill N={N}] {dense_name}: {t_dense['median_ms']:.3f} ms", flush=True)
-
+    dname, dbuild, _ = dense
+    print(f"[prefill N={N} B={B}]", flush=True)
+    t_dense = bench_one(rows, {"mode": "prefill", "N": N, "backend": dname, "s": 0.0},
+                        f"{dname}", lambda: dbuild(q, k, v), a)
+    if t_dense is None:
+        return
     nch = math.ceil(N / C)
-    prior = torch.ones(B, Hkv, N, nch, device=DEV, dtype=torch.float32)
-    for s in sparsities:
-        bmask, realised = random_prefill_bmask(B, Hkv, N, C, s, gen)
-        if "da_stage2" in a.backends:
-            t = timeit(lambda: prefill.full_attn(q, k, v, bmask, C, None, prior), a.repeats, a.warmup, a.rep, f"da_stage2 N={N} s={s}")
-            rows.append({"mode": "prefill", "N": N, "backend": "da_stage2", "s": s, "realised_s": realised,
-                         **t, "speedup_vs_dense": t_dense["median_ms"] / t["median_ms"]})
-            print(f"  s={s}: da_stage2 {t['median_ms']:.3f} ms  ({rows[-1]['speedup_vs_dense']:.2f}x)", flush=True)
-        if "da_full" in a.backends:
-            def full():
-                summ = prefill.summarize_chunk(k, hc, C)
-                _, pr = prefill.score_blocks(q, summ, C, estimate_diag=True, sigma=1e6)
-                return prefill.full_attn(q, k, v, bmask, C, None, pr)
-            try:
-                t = timeit(full, a.repeats, a.warmup, a.rep, f"da_full N={N} s={s}")
-                rows.append({"mode": "prefill", "N": N, "backend": "da_full", "s": s, "realised_s": realised,
-                             **t, "speedup_vs_dense": t_dense["median_ms"] / t["median_ms"]})
-                print(f"  s={s}: da_full   {t['median_ms']:.3f} ms  ({rows[-1]['speedup_vs_dense']:.2f}x)", flush=True)
-            except torch.OutOfMemoryError as e:
-                rows.append({"mode": "prefill", "N": N, "backend": "da_full", "s": s, "error": f"OOM: {e}"[:300]})
-                print(f"  s={s}: da_full OOM", flush=True)
-            torch.cuda.empty_cache()
-        del bmask
-    return rows
+    for s in sps:
+        base = {"mode": "prefill", "N": N, "s": s, "topk": bl.topk_for(N, s)}
+        if a.backends & {"da_full", "da_stage2"}:
+            bmask, realised = random_prefill_bmask(B, Hkv, N, C, s, gen)
+            prior = torch.ones(B, Hkv, N, nch, device=DEV, dtype=torch.float32)
+            if "da_stage2" in a.backends:
+                bench_one(rows, {**base, "backend": "da_stage2", "realised_s": realised}, f"s={s} da_stage2",
+                          lambda: (lambda: prefill.full_attn(q, k, v, bmask, C, None, prior)), a, t_dense)
+            if "da_full" in a.backends:
+                def build_full():
+                    def full():
+                        summ = prefill.summarize_chunk(k, hc, C)
+                        _, pr = prefill.score_blocks(q, summ, C, estimate_diag=True, sigma=1e6)
+                        return prefill.full_attn(q, k, v, bmask, C, None, pr)
+                    return full
+                bench_one(rows, {**base, "backend": "da_full", "realised_s": realised}, f"s={s} da_full",
+                          build_full, a, t_dense)
+            del bmask, prior
+        for name in ("infllmv2", "nsa"):
+            if name in a.backends:
+                bench_one(rows, {**base, "backend": name}, f"s={s} {name} (k={base['topk']})",
+                          lambda name=name: bl.PREFILL[name](q, k, v, base["topk"]), a, t_dense)
 
 
-def run_decode(N, sparsities, a, dense_name, dense_fn, dense_layout, gen):
+def run_decode(N, sps, a, dense, rows, gen):
     B, Hq, Hkv, D, C = a.decode_batch, a.hq, a.hkv, a.d, a.chunk
     q = torch.randn(B, Hq, 1, D, device=DEV, dtype=DT)
     k = torch.randn(B, Hkv, N, D, device=DEV, dtype=DT)
     v = torch.randn(B, Hkv, N, D, device=DEV, dtype=DT)
     hc = torch.randn(Hkv, D, device=DEV, dtype=DT) * 0.1
-    rows = []
-
-    if dense_layout == "pre-transposed":
-        qt, kt, vt = (x.transpose(1, 2).contiguous() for x in (q, k, v))
-        from flash_attn_interface import flash_attn_func
-        dense_call = lambda: flash_attn_func(qt, kt, vt, causal=False)  # noqa: E731
-    else:
-        dense_call = lambda: dense_fn(q, k, v, False)  # noqa: E731
-    t_dense = timeit(dense_call, a.repeats, a.warmup, a.rep, f"{dense_name} N={N}")
-    rows.append({"mode": "decode", "N": N, "backend": dense_name, "s": 0.0, **t_dense})
-    print(f"[decode N={N} B={B}] {dense_name}: {t_dense['median_ms']:.3f} ms", flush=True)
-
-    # chunk summaries are cached across decode steps, so they are computed once outside timing
+    dname, _, dbuild = dense
+    print(f"[decode N={N} B={B}]", flush=True)
+    t_dense = bench_one(rows, {"mode": "decode", "N": N, "backend": dname, "s": 0.0},
+                        f"{dname}", lambda: dbuild(q, k, v), a)
+    if t_dense is None:
+        return
+    # chunk summaries are a cache (built once per completed chunk), so they're computed outside timing
     n_past = (N - 1) // C
     summ = prefill.summarize_chunk(k[:, :, : n_past * C], hc, C)
-    for s in sparsities:
-        bmask, realised = random_decode_bmask(B, Hkv, N, C, s, gen)
-        prior = torch.ones(B, Hkv, 1, n_past + 1, device=DEV, dtype=torch.float32)
-        if "da_stage2" in a.backends:
-            t = timeit(lambda: decoding.full_attn(q, k, v, bmask, C, None, prior), a.repeats, a.warmup, a.rep, f"da_stage2 N={N} s={s}")
-            rows.append({"mode": "decode", "N": N, "backend": "da_stage2", "s": s, "realised_s": realised,
-                         **t, "speedup_vs_dense": t_dense["median_ms"] / t["median_ms"]})
-            print(f"  s={s}: da_stage2 {t['median_ms']:.3f} ms  ({rows[-1]['speedup_vs_dense']:.2f}x)", flush=True)
-        if "da_full" in a.backends:
-            def full():
-                _, pr = decoding.score_blocks(q, summ, C, estimate_diag=True, sigma=1e6)
-                return decoding.full_attn(q, k, v, bmask, C, None, pr)
-            t = timeit(full, a.repeats, a.warmup, a.rep, f"da_full N={N} s={s}")
-            rows.append({"mode": "decode", "N": N, "backend": "da_full", "s": s, "realised_s": realised,
-                         **t, "speedup_vs_dense": t_dense["median_ms"] / t["median_ms"]})
-            print(f"  s={s}: da_full   {t['median_ms']:.3f} ms  ({rows[-1]['speedup_vs_dense']:.2f}x)", flush=True)
-    return rows
+    for s in sps:
+        base = {"mode": "decode", "N": N, "s": s, "topk": bl.topk_for(N, s)}
+        if a.backends & {"da_full", "da_stage2"}:
+            bmask, realised = random_decode_bmask(B, Hkv, N, C, s, gen)
+            prior = torch.ones(B, Hkv, 1, n_past + 1, device=DEV, dtype=torch.float32)
+            if "da_stage2" in a.backends:
+                bench_one(rows, {**base, "backend": "da_stage2", "realised_s": realised}, f"s={s} da_stage2",
+                          lambda: (lambda: decoding.full_attn(q, k, v, bmask, C, None, prior)), a, t_dense)
+            if "da_full" in a.backends:
+                def build_full():
+                    def full():
+                        _, pr = decoding.score_blocks(q, summ, C, estimate_diag=True, sigma=1e6)
+                        return decoding.full_attn(q, k, v, bmask, C, None, pr)
+                    return full
+                bench_one(rows, {**base, "backend": "da_full", "realised_s": realised}, f"s={s} da_full",
+                          build_full, a, t_dense)
+        for name in ("infllmv2", "nsa"):
+            if name in a.backends:
+                bench_one(rows, {**base, "backend": name}, f"s={s} {name} (k={base['topk']})",
+                          lambda name=name: bl.DECODE[name](q, k, v, base["topk"]), a, t_dense)
 
 
 def main():
@@ -227,7 +237,7 @@ def main():
     p.add_argument("--mode", choices=["prefill", "decode", "both"], default="both")
     p.add_argument("--ns", default="16384,32768,65536,98304")
     p.add_argument("--sparsities", default="0.75,0.875,0.9375")
-    p.add_argument("--backends", default="da_stage2,da_full")
+    p.add_argument("--backends", default="da_full,da_stage2,infllmv2,nsa")
     p.add_argument("--hq", type=int, default=32)
     p.add_argument("--hkv", type=int, default=2)
     p.add_argument("--d", type=int, default=128)
@@ -247,25 +257,35 @@ def main():
     torch.manual_seed(a.seed)
     gen = torch.Generator(device=DEV).manual_seed(a.seed)
 
-    dense_name, dense_fn, dense_layout = dense_backend()
+    dense = pick_dense()
     env = {"gpu": torch.cuda.get_device_name(), "capability": torch.cuda.get_device_capability(),
            "torch": torch.__version__, "triton": triton.__version__, "cuda": torch.version.cuda,
-           "python": platform.python_version(), "dense_backend": dense_name, "args": {**vars(a), "backends": sorted(a.backends)},
-           "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+           "python": platform.python_version(), "dense_backend": dense[0],
+           "args": {**vars(a), "backends": sorted(a.backends)}, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    try:
+        import infllm_v2
+        env["infllm_v2"] = infllm_v2.__file__
+    except Exception as e:  # noqa: BLE001
+        env["infllm_v2"] = f"unavailable: {e}"
     print(json.dumps(env), flush=True)
-
-    rows = []
-    for N in ns:
-        if a.mode in ("prefill", "both"):
-            rows += run_prefill(N, sps, a, dense_name, dense_fn, dense_layout, gen)
-            torch.cuda.empty_cache()
-        if a.mode in ("decode", "both"):
-            rows += run_decode(N, sps, a, dense_name, dense_fn, dense_layout, gen)
-            torch.cuda.empty_cache()
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "results.json").write_text(json.dumps({"env": env, "compile_fallbacks": COMPILE["fallbacks"], "rows": rows}, indent=1))
+    rows = []
+
+    def dump():
+        (out / "results.json").write_text(json.dumps(
+            {"env": env, "compile_fallbacks": COMPILE["fallbacks"], "rows": rows}, indent=1))
+
+    for N in ns:
+        if a.mode in ("prefill", "both"):
+            run_prefill(N, sps, a, dense, rows, gen)
+            dump()
+        if a.mode in ("decode", "both"):
+            run_decode(N, sps, a, dense, rows, gen)
+            dump()
+    env["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    dump()
     print(f"wrote {out / 'results.json'}")
 
 

@@ -1,0 +1,53 @@
+$ /usr/local/bin/python -m pytest tests -v -s
+--- stdout ---
+============================= test session starts ==============================
+platform linux -- Python 3.12.1, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /root/repro
+plugins: anyio-4.16.0
+collecting ... collected 22 items
+
+tests/test_baselines.py::test_prefill_all_blocks_equals_dense[nsa] nsa prefill rel err 2.08e-03
+PASSED
+tests/test_baselines.py::test_prefill_all_blocks_equals_dense[infllmv2] infllmv2 prefill rel err 2.08e-03
+PASSED
+tests/test_baselines.py::test_prefill_all_blocks_equals_dense[fa3] fa3 prefill rel err 2.09e-03
+PASSED
+tests/test_baselines.py::test_decode_all_blocks_equals_dense[nsa] nsa decode rel err 2.29e-03
+PASSED
+tests/test_baselines.py::test_decode_all_blocks_equals_dense[infllmv2] infllmv2 decode rel err 2.31e-03
+PASSED
+tests/test_baselines.py::test_decode_all_blocks_equals_dense[fa3] fa3 decode rel err 2.30e-03
+PASSED
+tests/test_baselines.py::test_prefill_sparse_runs[nsa] PASSED
+tests/test_baselines.py::test_prefill_sparse_runs[infllmv2] PASSED
+tests/test_correctness.py::test_stage0_summaries[1024] PASSED
+tests/test_correctness.py::test_stage0_summaries[2048] PASSED
+tests/test_correctness.py::test_stage0_summaries[2000] PASSED
+tests/test_correctness.py::test_stage1_routing_support_and_prior[1.0] gamma=1.0: support disagreement 0.00e+00, kernel sparsity 0.265, exact sparsity 0.265
+PASSED
+tests/test_correctness.py::test_stage1_routing_support_and_prior[4.0] gamma=4.0: support disagreement 0.00e+00, kernel sparsity 0.427, exact sparsity 0.427
+PASSED
+tests/test_correctness.py::test_stage1_routing_support_and_prior[16.0] gamma=16.0: support disagreement 0.00e+00, kernel sparsity 0.479, exact sparsity 0.479
+PASSED
+tests/test_correctness.py::test_stage2_masked_attention[1000000.0] PASSED
+tests/test_correctness.py::test_stage2_masked_attention[1.0] PASSED
+tests/test_correctness.py::test_stage2_all_ones_mask_equals_dense_causal PASSED
+tests/test_correctness.py::test_prefill_end_to_end[1.0] gamma=1.0: rel err 3.47e-03, exact causal sparsity 0.265
+gamma=1.0: routed-chunk count mismatch 8.60e-04 (relative)
+PASSED
+tests/test_correctness.py::test_prefill_end_to_end[8.0] gamma=8.0: rel err 1.70e-02, exact causal sparsity 0.461
+gamma=8.0: routed-chunk count mismatch 1.57e-03 (relative)
+PASSED
+tests/test_correctness.py::test_decode_matches_prefill_last_row[2048] PASSED
+tests/test_correctness.py::test_decode_matches_prefill_last_row[2049] PASSED
+tests/test_correctness.py::test_decode_matches_prefill_last_row[2100] PASSED
+
+======================== 22 passed in 259.52s (0:04:19) ========================
+
+--- stderr ---
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1048.08it/s]
+
+--- exit 0 after 260.8s ---

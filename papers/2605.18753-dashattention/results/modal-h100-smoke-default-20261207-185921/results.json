@@ -1,0 +1,442 @@
+{
+ "env": {
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "capability": [
+   9,
+   0
+  ],
+  "torch": "2.10.0+cu130",
+  "triton": "3.6.0",
+  "cuda": "13.0",
+  "python": "3.12.1",
+  "dense_backend": "fa3",
+  "args": {
+   "mode": "both",
+   "ns": "16384",
+   "sparsities": "0.75,0.875,0.9375",
+   "backends": [
+    "da_full",
+    "da_stage2",
+    "infllmv2",
+    "nsa"
+   ],
+   "hq": 32,
+   "hkv": 2,
+   "d": 128,
+   "chunk": 64,
+   "decode_batch": 24,
+   "repeats": 1,
+   "warmup": 25,
+   "rep": 100,
+   "seed": 0,
+   "no_compile": false,
+   "out": "/tmp/out"
+  },
+  "started": "2026-12-07T13:24:05+0000",
+  "infllm_v2": "/usr/local/lib/python3.12/site-packages/infllm_v2/__init__.py",
+  "finished": "2026-12-07T13:29:15+0000"
+ },
+ "compile_fallbacks": [
+  "s=0.75 infllmv2 (k=64): AttributeError: 'torch.Stream' object has no attribute 'cuda_stream'",
+  "s=0.875 infllmv2 (k=32): AttributeError: 'torch.Stream' object has no attribute 'cuda_stream'",
+  "s=0.9375 infllmv2 (k=16): AttributeError: 'torch.Stream' object has no attribute 'cuda_stream'",
+  "s=0.9375 nsa (k=16): AssertionError: ",
+  "s=0.75 infllmv2 (k=64): AttributeError: 'torch.Stream' object has no attribute 'cuda_stream'",
+  "s=0.875 infllmv2 (k=32): AttributeError: 'torch.Stream' object has no attribute 'cuda_stream'",
+  "s=0.9375 infllmv2 (k=16): AttributeError: 'torch.Stream' object has no attribute 'cuda_stream'"
+ ],
+ "rows": [
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "backend": "fa3",
+   "s": 0.0,
+   "median_ms": 3.1659839153289795,
+   "min_ms": 3.1659839153289795,
+   "max_ms": 3.1659839153289795,
+   "std_ms": 0.0,
+   "all_ms": [
+    3.1659839153289795
+   ]
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "da_stage2",
+   "realised_s": 0.4035330988896598,
+   "median_ms": 7.568607807159424,
+   "min_ms": 7.568607807159424,
+   "max_ms": 7.568607807159424,
+   "std_ms": 0.0,
+   "all_ms": [
+    7.568607807159424
+   ],
+   "speedup_vs_dense": 0.4183046599843843
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "da_full",
+   "realised_s": 0.4035330988896598,
+   "median_ms": 9.077152252197266,
+   "min_ms": 9.077152252197266,
+   "max_ms": 9.077152252197266,
+   "std_ms": 0.0,
+   "all_ms": [
+    9.077152252197266
+   ],
+   "speedup_vs_dense": 0.3487860319366797
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "infllmv2",
+   "median_ms": 9.868672370910645,
+   "min_ms": 9.868672370910645,
+   "max_ms": 9.868672370910645,
+   "std_ms": 0.0,
+   "all_ms": [
+    9.868672370910645
+   ],
+   "speedup_vs_dense": 0.320811533338687
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "nsa",
+   "median_ms": 10.731167793273926,
+   "min_ms": 10.731167793273926,
+   "max_ms": 10.731167793273926,
+   "std_ms": 0.0,
+   "all_ms": [
+    10.731167793273926
+   ],
+   "speedup_vs_dense": 0.29502696969414205
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "da_stage2",
+   "realised_s": 0.6157561076228066,
+   "median_ms": 4.224192142486572,
+   "min_ms": 4.224192142486572,
+   "max_ms": 4.224192142486572,
+   "std_ms": 0.0,
+   "all_ms": [
+    4.224192142486572
+   ],
+   "speedup_vs_dense": 0.7494886142810071
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "da_full",
+   "realised_s": 0.6157561076228066,
+   "median_ms": 5.7333760261535645,
+   "min_ms": 5.7333760261535645,
+   "max_ms": 5.7333760261535645,
+   "std_ms": 0.0,
+   "all_ms": [
+    5.7333760261535645
+   ],
+   "speedup_vs_dense": 0.5522023849276445
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "infllmv2",
+   "median_ms": 6.051471948623657,
+   "min_ms": 6.051471948623657,
+   "max_ms": 6.051471948623657,
+   "std_ms": 0.0,
+   "all_ms": [
+    6.051471948623657
+   ],
+   "speedup_vs_dense": 0.5231758392351218
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "nsa",
+   "median_ms": 6.596848011016846,
+   "min_ms": 6.596848011016846,
+   "max_ms": 6.596848011016846,
+   "std_ms": 0.0,
+   "all_ms": [
+    6.596848011016846
+   ],
+   "speedup_vs_dense": 0.47992373176428105
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "da_stage2",
+   "realised_s": 0.7653515470062251,
+   "median_ms": 2.4324159622192383,
+   "min_ms": 2.4324159622192383,
+   "max_ms": 2.4324159622192383,
+   "std_ms": 0.0,
+   "all_ms": [
+    2.4324159622192383
+   ],
+   "speedup_vs_dense": 1.3015799783029147
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "da_full",
+   "realised_s": 0.7653515470062251,
+   "median_ms": 3.9248160123825073,
+   "min_ms": 3.9248160123825073,
+   "max_ms": 3.9248160123825073,
+   "std_ms": 0.0,
+   "all_ms": [
+    3.9248160123825073
+   ],
+   "speedup_vs_dense": 0.806657918572624
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "infllmv2",
+   "median_ms": 4.125823974609375,
+   "min_ms": 4.125823974609375,
+   "max_ms": 4.125823974609375,
+   "std_ms": 0.0,
+   "all_ms": [
+    4.125823974609375
+   ],
+   "speedup_vs_dense": 0.7673579713561892
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "nsa",
+   "error": "AssertionError: ",
+   "traceback": "Traceback (most recent call last):\n  File \"/root/repro/bench.py\", line 144, in bench_one\n    t = timeit(fn, a.repeats, a.warmup, a.rep, label)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/repro/bench.py\", line 133, in timeit\n    fn()\n  File \"/root/repro/baselines.py\", line 155, in run\n    _, idx = compressed_attention(qt, ck, cv, KERNEL_SIZE, KERNEL_STRIDE, BLOCK, topk, cu, cu_c,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/repro/third_party/nsa_triton/native_sparse_attention/ops/triton/compressed_attention.py\", line 1244, in compressed_attention\n    assert topk >= init_blocks + local_blocks\nAssertionError\n"
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "backend": "fa3",
+   "s": 0.0,
+   "median_ms": 0.18438400328159332,
+   "min_ms": 0.18438400328159332,
+   "max_ms": 0.18438400328159332,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.18438400328159332
+   ]
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "da_stage2",
+   "realised_s": 0.7490196078431373,
+   "median_ms": 0.10576000064611435,
+   "min_ms": 0.10576000064611435,
+   "max_ms": 0.10576000064611435,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.10576000064611435
+   ],
+   "speedup_vs_dense": 1.7434190824049285
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "da_full",
+   "realised_s": 0.7490196078431373,
+   "median_ms": 0.13411200046539307,
+   "min_ms": 0.13411200046539307,
+   "max_ms": 0.13411200046539307,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.13411200046539307
+   ],
+   "speedup_vs_dense": 1.3748508906119308
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "infllmv2",
+   "median_ms": 0.41734400391578674,
+   "min_ms": 0.41734400391578674,
+   "max_ms": 0.41734400391578674,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.41734400391578674
+   ],
+   "speedup_vs_dense": 0.44180340810359175
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "nsa",
+   "median_ms": 0.28492799401283264,
+   "min_ms": 0.28492799401283264,
+   "max_ms": 0.28492799401283264,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.28492799401283264
+   ],
+   "speedup_vs_dense": 0.6471249128061772
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "da_stage2",
+   "realised_s": 0.8745098039215686,
+   "median_ms": 0.07212799787521362,
+   "min_ms": 0.07212799787521362,
+   "max_ms": 0.07212799787521362,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.07212799787521362
+   ],
+   "speedup_vs_dense": 2.556344397644175
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "da_full",
+   "realised_s": 0.8745098039215686,
+   "median_ms": 0.10105600208044052,
+   "min_ms": 0.10105600208044052,
+   "max_ms": 0.10105600208044052,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.10105600208044052
+   ],
+   "speedup_vs_dense": 1.8245725091600573
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "infllmv2",
+   "median_ms": 0.37539198994636536,
+   "min_ms": 0.37539198994636536,
+   "max_ms": 0.37539198994636536,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.37539198994636536
+   ],
+   "speedup_vs_dense": 0.4911772446394965
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.875,
+   "topk": 32,
+   "backend": "nsa",
+   "median_ms": 0.2848000079393387,
+   "min_ms": 0.2848000079393387,
+   "max_ms": 0.2848000079393387,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.2848000079393387
+   ],
+   "speedup_vs_dense": 0.6474157238115893
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "da_stage2",
+   "realised_s": 0.9372549019607843,
+   "median_ms": 0.04630399867892265,
+   "min_ms": 0.04630399867892265,
+   "max_ms": 0.04630399867892265,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.04630399867892265
+   ],
+   "speedup_vs_dense": 3.9820319743902375
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "da_full",
+   "realised_s": 0.9372549019607843,
+   "median_ms": 0.07619199901819229,
+   "min_ms": 0.07619199901819229,
+   "max_ms": 0.07619199901819229,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.07619199901819229
+   ],
+   "speedup_vs_dense": 2.419991674421984
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "infllmv2",
+   "median_ms": 0.34880000352859497,
+   "min_ms": 0.34880000352859497,
+   "max_ms": 0.34880000352859497,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.34880000352859497
+   ],
+   "speedup_vs_dense": 0.5286238572714846
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.9375,
+   "topk": 16,
+   "backend": "nsa",
+   "median_ms": 0.28679999709129333,
+   "min_ms": 0.28679999709129333,
+   "max_ms": 0.28679999709129333,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.28679999709129333
+   ],
+   "speedup_vs_dense": 0.6429009942524537
+  }
+ ]
+}

@@ -13,192 +13,166 @@
   "args": {
    "mode": "both",
    "ns": "16384",
-   "sparsities": "0.75,0.9375",
+   "sparsities": "0.75",
    "backends": [
     "da_full",
-    "da_stage2"
+    "da_stage2",
+    "infllmv2",
+    "nsa"
    ],
    "hq": 32,
    "hkv": 2,
    "d": 128,
    "chunk": 64,
    "decode_batch": 24,
-   "repeats": 3,
+   "repeats": 1,
    "warmup": 25,
    "rep": 100,
    "seed": 0,
    "no_compile": false,
    "out": "results/laptop_dev"
   },
-  "started": "2026-12-07T18:09:50+0530"
+  "started": "2026-12-07T18:37:39+0530",
+  "infllm_v2": "<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/infllm_v2/__init__.py",
+  "finished": "2026-12-07T18:38:09+0530"
  },
- "compile_fallbacks": [],
+ "compile_fallbacks": [
+  "s=0.75 infllmv2 (k=64): RuntimeError: FlashAttention only supports Ampere GPUs or newer.",
+  "s=0.75 nsa (k=64): InductorError: RuntimeError: No valid triton configs. OutOfResources: out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help.\n\nSet TORCHDYNAMO_VERBOSE",
+  "s=0.75 infllmv2 (k=64): RuntimeError: FlashAttention only supports Ampere GPUs or newer."
+ ],
  "rows": [
   {
    "mode": "prefill",
    "N": 16384,
    "backend": "sdpa_flash(FA2)",
    "s": 0.0,
-   "median_ms": 70.19519805908203,
-   "min_ms": 68.98790740966797,
-   "max_ms": 72.11622619628906,
-   "std_ms": 1.2881631300607086,
+   "median_ms": 68.74310302734375,
+   "min_ms": 68.74310302734375,
+   "max_ms": 68.74310302734375,
+   "std_ms": 0.0,
    "all_ms": [
-    68.98790740966797,
-    70.19519805908203,
-    72.11622619628906
+    68.74310302734375
    ]
   },
   {
    "mode": "prefill",
    "N": 16384,
-   "backend": "da_stage2",
    "s": 0.75,
-   "realised_s": 0.4035330988896598,
-   "median_ms": 63.21353530883789,
-   "min_ms": 62.72409439086914,
-   "max_ms": 63.4920654296875,
-   "std_ms": 0.3174395755041581,
-   "all_ms": [
-    62.72409439086914,
-    63.21353530883789,
-    63.4920654296875
-   ],
-   "speedup_vs_dense": 1.110445693570757
-  },
-  {
-   "mode": "prefill",
-   "N": 16384,
-   "backend": "da_full",
-   "s": 0.75,
-   "realised_s": 0.4035330988896598,
-   "median_ms": 85.3012466430664,
-   "min_ms": 83.84310150146484,
-   "max_ms": 85.61046600341797,
-   "std_ms": 0.7706693446865587,
-   "all_ms": [
-    83.84310150146484,
-    85.3012466430664,
-    85.61046600341797
-   ],
-   "speedup_vs_dense": 0.8229094042764233
-  },
-  {
-   "mode": "prefill",
-   "N": 16384,
+   "topk": 64,
    "backend": "da_stage2",
-   "s": 0.9375,
-   "realised_s": 0.7653515470062251,
-   "median_ms": 21.14467144012451,
-   "min_ms": 21.013487815856934,
-   "max_ms": 21.298160552978516,
-   "std_ms": 0.11633601634966209,
+   "realised_s": 0.4035330988896598,
+   "median_ms": 61.71648025512695,
+   "min_ms": 61.71648025512695,
+   "max_ms": 61.71648025512695,
+   "std_ms": 0.0,
    "all_ms": [
-    21.013487815856934,
-    21.298160552978516,
-    21.14467144012451
+    61.71648025512695
    ],
-   "speedup_vs_dense": 3.319758278479483
+   "speedup_vs_dense": 1.1138532648519448
   },
   {
    "mode": "prefill",
    "N": 16384,
+   "s": 0.75,
+   "topk": 64,
    "backend": "da_full",
-   "s": 0.9375,
-   "realised_s": 0.7653515470062251,
-   "median_ms": 33.06086349487305,
-   "min_ms": 32.94206428527832,
-   "max_ms": 34.3305606842041,
-   "std_ms": 0.6284165687243326,
+   "realised_s": 0.4035330988896598,
+   "median_ms": 71.01840209960938,
+   "min_ms": 71.01840209960938,
+   "max_ms": 71.01840209960938,
+   "std_ms": 0.0,
    "all_ms": [
-    34.3305606842041,
-    32.94206428527832,
-    33.06086349487305
+    71.01840209960938
    ],
-   "speedup_vs_dense": 2.1232112727475383
+   "speedup_vs_dense": 0.9679618379884931
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "infllmv2",
+   "error": "RuntimeError: FlashAttention only supports Ampere GPUs or newer.",
+   "traceback": "Traceback (most recent call last):\n  File \"<repo>/papers/2605.18753-dashattention/bench.py\", line 144, in bench_one\n    t = timeit(fn, a.repeats, a.warmup, a.rep, label)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/bench.py\", line 133, in timeit\n    fn()\n  File \"<repo>/papers/2605.18753-dashattention/baselines.py\", line 100, in run\n    score = infllmv2_attn_stage1(qt, ck, ck, cu_seqlens_q=cu, cu_seqlens_k=cu_c, cu_seqlens_v=cu_c,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/infllm_v2/infllmv2_sparse_attention.py\", line 562, in infllmv2_attn_stage1\n    result = infllm_cuda.varlen_fwd_stage1(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: FlashAttention only supports Ampere GPUs or newer.\n"
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "nsa",
+   "error": "OutOfResources: out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help.",
+   "traceback": "type: ignore[misc]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/third_party/nsa_triton/native_sparse_attention/ops/triton/compressed_attention.py\", line 805, in forward\n    o, lse = _compressed_attention_fwd(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/third_party/nsa_triton/native_sparse_attention/ops/triton/compressed_attention.py\", line 581, in _compressed_attention_fwd\n    forward_kernel[grid](\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 370, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 743, in run\n    launch_metadata = kernel.launch_metadata(grid, stream, *bound_args.values())\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 482, in launch_metadata\n    self._init_handles()\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 456, in _init_handles\n    raise_(OutOfResources(self.metadata.shared, max_shared, \"shared memory\"))\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 448, in raise_\n    raise err\ntriton.runtime.errors.OutOfResources: out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_stages` may help.\n"
   },
   {
    "mode": "decode",
    "N": 16384,
    "backend": "sdpa_flash(FA2)",
    "s": 0.0,
-   "median_ms": 1.8724480271339417,
-   "min_ms": 1.741312026977539,
-   "max_ms": 1.8862079977989197,
-   "std_ms": 0.0653034197590086,
+   "median_ms": 1.7256959676742554,
+   "min_ms": 1.7256959676742554,
+   "max_ms": 1.7256959676742554,
+   "std_ms": 0.0,
    "all_ms": [
-    1.741312026977539,
-    1.8724480271339417,
-    1.8862079977989197
+    1.7256959676742554
    ]
   },
   {
    "mode": "decode",
    "N": 16384,
-   "backend": "da_stage2",
    "s": 0.75,
-   "realised_s": 0.7490196078431373,
-   "median_ms": 0.3213759958744049,
-   "min_ms": 0.319487988948822,
-   "max_ms": 0.3214719891548157,
-   "std_ms": 0.0009134818418383716,
-   "all_ms": [
-    0.3213759958744049,
-    0.3214719891548157,
-    0.319487988948822
-   ],
-   "speedup_vs_dense": 5.82634686837564
-  },
-  {
-   "mode": "decode",
-   "N": 16384,
-   "backend": "da_full",
-   "s": 0.75,
-   "realised_s": 0.7490196078431373,
-   "median_ms": 0.34095999598503113,
-   "min_ms": 0.34095999598503113,
-   "max_ms": 0.3409920036792755,
-   "std_ms": 1.5088571766900063e-05,
-   "all_ms": [
-    0.3409920036792755,
-    0.34095999598503113,
-    0.34095999598503113
-   ],
-   "speedup_vs_dense": 5.491694184605006
-  },
-  {
-   "mode": "decode",
-   "N": 16384,
+   "topk": 64,
    "backend": "da_stage2",
-   "s": 0.9375,
-   "realised_s": 0.9372549019607843,
-   "median_ms": 0.10447999835014343,
-   "min_ms": 0.10447999835014343,
-   "max_ms": 0.10451199859380722,
-   "std_ms": 1.5085059529524155e-05,
+   "realised_s": 0.7490196078431373,
+   "median_ms": 0.3461120128631592,
+   "min_ms": 0.3461120128631592,
+   "max_ms": 0.3461120128631592,
+   "std_ms": 0.0,
    "all_ms": [
-    0.10451199859380722,
-    0.10447999835014343,
-    0.10447999835014343
+    0.3461120128631592
    ],
-   "speedup_vs_dense": 17.92159319201761
+   "speedup_vs_dense": 4.985946466863998
   },
   {
    "mode": "decode",
    "N": 16384,
+   "s": 0.75,
+   "topk": 64,
    "backend": "da_full",
-   "s": 0.9375,
-   "realised_s": 0.9372549019607843,
-   "median_ms": 0.1300159990787506,
-   "min_ms": 0.1300159990787506,
-   "max_ms": 0.130048006772995,
-   "std_ms": 1.5088571766900063e-05,
+   "realised_s": 0.7490196078431373,
+   "median_ms": 0.4362240135669708,
+   "min_ms": 0.4362240135669708,
+   "max_ms": 0.4362240135669708,
+   "std_ms": 0.0,
    "all_ms": [
-    0.130048006772995,
-    0.1300159990787506,
-    0.1300159990787506
+    0.4362240135669708
    ],
-   "speedup_vs_dense": 14.401673950909696
+   "speedup_vs_dense": 3.9559857183545897
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "infllmv2",
+   "error": "RuntimeError: FlashAttention only supports Ampere GPUs or newer.",
+   "traceback": "Traceback (most recent call last):\n  File \"<repo>/papers/2605.18753-dashattention/bench.py\", line 144, in bench_one\n    t = timeit(fn, a.repeats, a.warmup, a.rep, label)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/bench.py\", line 133, in timeit\n    fn()\n  File \"<repo>/papers/2605.18753-dashattention/baselines.py\", line 131, in run\n    score = infllmv2_attn_stage1(qt, ck, ck, cu_seqlens_q=cu_q, cu_seqlens_k=cu_c, cu_seqlens_v=cu_c,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/infllm_v2/infllmv2_sparse_attention.py\", line 562, in infllmv2_attn_stage1\n    result = infllm_cuda.varlen_fwd_stage1(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: FlashAttention only supports Ampere GPUs or newer.\n"
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "s": 0.75,
+   "topk": 64,
+   "backend": "nsa",
+   "median_ms": 0.7471680045127869,
+   "min_ms": 0.7471680045127869,
+   "max_ms": 0.7471680045127869,
+   "std_ms": 0.0,
+   "all_ms": [
+    0.7471680045127869
+   ],
+   "speedup_vs_dense": 2.3096491782989914
   }
  ]
 }

@@ -1,13 +1,20 @@
-{"gpu": "NVIDIA GeForce RTX 5060 Laptop GPU", "capability": [12, 0], "torch": "2.10.0+cu130", "triton": "3.6.0", "cuda": "13.0", "python": "3.12.14", "dense_backend": "sdpa_flash(FA2)", "args": {"mode": "both", "ns": "16384", "sparsities": "0.75,0.9375", "backends": ["da_full", "da_stage2"], "hq": 32, "hkv": 2, "d": 128, "chunk": 64, "decode_batch": 24, "repeats": 3, "warmup": 25, "rep": 100, "seed": 0, "no_compile": false, "out": "results/laptop_dev"}, "started": "2026-12-07T18:09:50+0530"}
-[prefill N=16384] sdpa_flash(FA2): 70.195 ms
-  s=0.75: da_stage2 63.214 ms  (1.11x)
-W1207 18:10:15.039000 93683 .venv/lib/python3.12/site-packages/torch/_inductor/utils.py:1679] [2/0] Not enough SMs to use max_autotune_gemm mode
-  s=0.75: da_full   85.301 ms  (0.82x)
-  s=0.9375: da_stage2 21.145 ms  (3.32x)
-  s=0.9375: da_full   33.061 ms  (2.12x)
-[decode N=16384 B=24] sdpa_flash(FA2): 1.872 ms
-  s=0.75: da_stage2 0.321 ms  (5.83x)
-  s=0.75: da_full   0.341 ms  (5.49x)
-  s=0.9375: da_stage2 0.104 ms  (17.92x)
-  s=0.9375: da_full   0.130 ms  (14.40x)
+{"gpu": "NVIDIA GeForce RTX 5060 Laptop GPU", "capability": [12, 0], "torch": "2.10.0+cu130", "triton": "3.6.0", "cuda": "13.0", "python": "3.12.14", "dense_backend": "sdpa_flash(FA2)", "args": {"mode": "both", "ns": "16384", "sparsities": "0.75", "backends": ["da_full", "da_stage2", "infllmv2", "nsa"], "hq": 32, "hkv": 2, "d": 128, "chunk": 64, "decode_batch": 24, "repeats": 1, "warmup": 25, "rep": 100, "seed": 0, "no_compile": false, "out": "results/laptop_dev"}, "started": "2026-12-07T18:37:39+0530", "infllm_v2": "<repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/infllm_v2/__init__.py"}
+[prefill N=16384 B=1]
+  sdpa_flash(FA2)                       68.743 ms
+  s=0.75 da_stage2                      61.716 ms  (1.11x)
+  s=0.75 da_full                        71.018 ms  (0.97x)
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+  [compile fallback -> eager] s=0.75 infllmv2 (k=64): RuntimeError
+  s=0.75 infllmv2 (k=64)             ERROR RuntimeError: FlashAttention only supports Ampere GPUs or newer.
+  [compile fallback -> eager] s=0.75 nsa (k=64): InductorError
+  s=0.75 nsa (k=64)                  ERROR OutOfResources: out of resource: shared memory, Required: 163840, Hardware limit: 101376. Reducing block sizes or `num_s
+[decode N=16384 B=24]
+  sdpa_flash(FA2)                        1.726 ms
+  s=0.75 da_stage2                       0.346 ms  (4.99x)
+  s=0.75 da_full                         0.436 ms  (3.96x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=64): RuntimeError
+  s=0.75 infllmv2 (k=64)             ERROR RuntimeError: FlashAttention only supports Ampere GPUs or newer.
+  s=0.75 nsa (k=64)                      0.747 ms  (2.31x)
 wrote results/laptop_dev/results.json

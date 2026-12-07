@@ -1,7 +1,7 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /home/enseven/Documents/code/groundtruth/papers/2605.18753-dashattention/.venv/bin/python
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- <repo>/papers/2605.18753-dashattention/.venv/bin/python
 cachedir: .pytest_cache
-rootdir: /home/enseven/Documents/code/groundtruth/papers/2605.18753-dashattention
+rootdir: <repo>/papers/2605.18753-dashattention
 configfile: pyproject.toml
 collecting ... collected 14 items
 
