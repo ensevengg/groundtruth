@@ -117,11 +117,29 @@ def random_decode_bmask(B, Hkv, N, chunk, s, gen):
 
 # --------------------------------------------------------------------------- timing
 COMPILE = {"on": True, "fallbacks": []}
+RETUNE = {"on": False}
+
+
+def reset_autotune():
+    """--retune: the released dash_attn kernels autotune with key=[D_HEAD] / [GROUPS] / [D] only, so
+    within one process the config picked on the first cell (lowest sparsity) is reused for every
+    other sparsity. This clears every Triton autotuner cache and torch.compile state so each cell
+    picks its own best config (a robustness check that can only help DashAttention)."""
+    from triton.runtime.autotuner import Autotuner
+    for name, mod in list(sys.modules.items()):
+        if not (name.startswith("dash_attn") or name.startswith("native_sparse_attention")):
+            continue
+        for obj in vars(mod).values():
+            if isinstance(obj, Autotuner):
+                obj.cache.clear()
+    torch._dynamo.reset()
 
 
 def timeit(fn, repeats, warmup_ms, rep_ms, label=""):
     """Paper App. B.2: "Each kernel is wrapped with torch.compile and timed with Triton's do_bench".
     If torch.compile can't trace a kernel we fall back to eager and record it."""
+    if RETUNE["on"]:
+        reset_autotune()
     if COMPILE["on"]:
         try:
             cfn = torch.compile(fn)
@@ -248,10 +266,16 @@ def main():
     p.add_argument("--rep", type=int, default=100, help="do_bench rep (ms)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--no-compile", action="store_true", help="time eager calls instead of torch.compile")
+    p.add_argument("--retune", action="store_true",
+                   help="fresh Triton autotune + torch.compile state for every cell (see reset_autotune)")
     p.add_argument("--out", default=str(HERE / "results" / "local"))
     a = p.parse_args()
     a.backends = set(a.backends.split(","))
     COMPILE["on"] = not a.no_compile
+    RETUNE["on"] = a.retune
+    if a.retune:
+        import torch._inductor.config as icfg
+        icfg.fx_graph_cache = False  # otherwise a later cell reuses the first cell's compiled (tuned) graph
     ns = [int(x) for x in a.ns.split(",")]
     sps = [float(x) for x in a.sparsities.split(",")]
     torch.manual_seed(a.seed)
