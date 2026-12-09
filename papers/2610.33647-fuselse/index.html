@@ -33,6 +33,7 @@
   .paper { color:var(--muted); }
   ul { padding-left:20px; } li { margin:6px 0; }
   code { font-size:.88em; background:var(--line); padding:1px 5px; border-radius:4px; }
+  .explainer { border:1.5px solid var(--accent); border-radius:10px; padding:12px 18px; margin:0 0 18px; }
   footer { color:var(--muted); font-size:.85rem; margin-top:40px; }
 </style>
 </head>
@@ -40,6 +41,7 @@
 <main>
   <h1>Speeding up Log-Sum-Exp: Kernel Fusion at the Memory Wall</h1>
   <p class="sub">Reproduction of arXiv <a href="https://arxiv.org/abs/2610.33647">2610.33647</a> (NeurIPS 2026). Claim: at (512, 128,256) fp32, FuseLSE is 1.8–2.1× faster than <code>torch.compile</code> and JAX/XLA.</p>
+  <p class="explainer"><a href="explainer.html"><b>Read the visual explainer →</b></a> Why reading the input once is the whole trick, with interactive charts of every result.</p>
 
   <div class="verdict">
     <span class="badge">verified</span>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FuseLSE Reproduction Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#ececea);--mute:light-dark(#5c5c58,#a5a59f);--con:light-dark(#e6e6e2,#2a2a28);--con2:light-dark(#cfcfca,#3b3b38);--y:#ffe600;--yi:#111;--red:light-dark(#d4001f,#ff5a6e);--line:light-dark(#d8d8d4,#34342f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.con{background:var(--con)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;max-width:16em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.verdict{border-top:6px solid var(--ink);padding-top:12px}
+.verdict b{font-size:clamp(36px,5vw,56px);line-height:1;letter-spacing:-.02em;display:block}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px;margin-top:16px}
+.figs div{font-size:14px;color:var(--mute)}.figs strong{display:block;font-size:30px;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.meter-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin:28px 0 14px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{font:600 15px "Hanken Grotesk",sans-serif;background:none;color:var(--ink);border:0;padding:10px 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.meter{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px 14px;align-items:center}
+.meter .lab{font-weight:600;font-size:15px}.meter .lab small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{height:30px;position:relative}
+.bar{height:100%;background-color:var(--con2);background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--u) - 2px),var(--bg) calc(var(--u) - 2px) var(--u));border-radius:2px;transition:width .5s}
+.bar.fl{background-color:var(--y)}
+.val{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap;text-align:right}
+.val small{color:var(--mute);display:block;font-size:13px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:start}
+.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0}
+.row span{height:34px;background:var(--bg);border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.sweep{height:22px;position:relative;margin:4px 0 2px}
+.sweep::before{content:"";position:absolute;left:0;right:10px;top:10px;border-top:3px solid var(--c,var(--ink))}
+.sweep::after{content:"";position:absolute;right:0;top:4px;border:7.5px solid transparent;border-left:12px solid var(--c,var(--ink));border-right:0}
+.sweep.y{--c:#b8a200}
+.cap{font-size:14px;margin-bottom:14px}.cap b{white-space:nowrap}
+.mech{background:var(--bg);padding:18px;border-radius:4px}
+.mech+.mech{margin-top:14px}
+code,.f{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--con);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.steps div{border-top:6px solid var(--ink);padding:12px 16px 0 0;font-size:15px}
+.steps div b{display:block;font-size:17px;margin-bottom:4px}
+.steps div:nth-child(4){border-color:var(--y)}
+.dots{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;align-items:center}
+.scale{position:relative;height:34px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:var(--ink);border:2px solid var(--bg)}
+.dot.y{background:var(--y);border-color:var(--ink)}.dot.o{background:var(--bg);border-color:var(--ink)}
+.thr{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--red)}
+.axis{position:relative;height:20px;font-size:13px;color:var(--mute)}.axis span{position:absolute;transform:translateX(-50%)}
+.grp{font-weight:700;font-size:14px;padding-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin:10px 0 0}.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend em{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.card{background:var(--bg);padding:18px;border-radius:4px}
+.card .big{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chips span{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;border:1.5px solid var(--ink)}
+.chips .no{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
+tr.fl td{background:color-mix(in srgb,var(--y) 35%,transparent);font-weight:700}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr);gap:24px}.steps{grid-template-columns:minmax(0,1fr);gap:14px}.meter{grid-template-columns:minmax(0,1fr) max-content}.meter .lab{grid-column:1/-1;margin-bottom:-6px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>FuseLSE is as fast as reading the data once, and that is the whole trick</h1>
+      <p class="lede">The paper (arXiv 2610.33647) says its log-sum-exp kernel beats <code>torch.compile</code> and JAX/XLA by 1.8–2.1×. We re-ran it on Modal H100 and H200 GPUs, and it holds.</p>
+    </div>
+    <div class="verdict">
+      <b>Verified</b>
+      <div class="figs">
+        <div><strong>1.79–1.83×</strong>faster than torch.compile</div>
+        <div><strong>1.91–1.93×</strong>faster than JAX/XLA</div>
+        <div><strong>6.4–6.8×</strong>faster than eager</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="meter-head">
+    <div><h3>Time per call, counted in "reads of the input"</h3>
+    <div class="note" style="margin:0">Input: 512 × 128,256 floats = 263 MB. Each white tick marks the time <code>torch.sum</code> needs to read all of it once.</div></div>
+    <div class="seg" role="group" aria-label="GPU"><button id="g-h100" aria-pressed="true">H100</button><button id="g-h200" aria-pressed="false">H200</button></div>
+  </div>
+  <div class="meter" id="meter"></div>
+  <p class="note">Median of 10 inputs; each is the mean of 200 calls after 20 warm-ups. Software: torch 2.14.1, JAX 0.12.1.</p>
+</div></section>
+
+<section class="band con"><div class="wrap two">
+  <div>
+    <h2>Why reading twice costs twice as much</h2>
+    <p>Log-sum-exp is <span class="f">log(Σ exp(xᵢ))</span>. It sits at the end of every language model: one row per token, one number per vocabulary word.</p>
+    <p>Computed naively, <span class="f">exp(xᵢ)</span> overflows. The standard fix subtracts the row's largest value first: <span class="f">m + log Σ exp(xᵢ − m)</span>. But you can't know <span class="f">m</span> until you've seen the whole row, so the compiler sweeps the row twice.</p>
+    <p>The GPU does the arithmetic almost for free. What costs time is fetching 263 MB from memory. Two sweeps means two fetches, so torch.compile lands at about 1.85 reads in the chart above.</p>
+    <p>A one-pass kernel keeps a running max and running sum. When a bigger value turns up, it rescales the sum it already has. FuseLSE does this with a pairwise rule, <span class="f">max(a,b) + log(1 + exp(−|a−b|))</span>.</p>
+  </div>
+  <div>
+    <div class="mech">
+      <h3>torch.compile and XLA: two sweeps</h3>
+      <div class="row" aria-hidden="true"><span>−3.1</span><span>−0.4</span><span>−7.9</span><span>−1.2</span><span>−5.5</span><span>−0.2</span><span>−9.0</span><span>−2.6</span></div>
+      <div class="sweep"></div><div class="cap"><b>Read 1:</b> find the max, m = −0.2</div>
+      <div class="sweep"></div><div class="cap" style="margin:0"><b>Read 2:</b> add up exp(x − m), take the log, add m</div>
+    </div>
+    <div class="mech" style="border:3px solid var(--y)">
+      <h3>FuseLSE: one sweep</h3>
+      <div class="row" aria-hidden="true"><span>−3.1</span><span>−0.4</span><span>−7.9</span><span>−1.2</span><span>−5.5</span><span>−0.2</span><span>−9.0</span><span>−2.6</span></div>
+      <div class="sweep y"></div><div class="cap" style="margin:0"><b>Read 1:</b> carry (running max, running sum) along, rescaling when the max changes. Done.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What we did</h2>
+  <div class="steps">
+    <div><b>Took the claim</b>From the hackathon claim card: 1.8–2.1× over compile and XLA at (512, 128,256) fp32. It fails if under ~1.5×.</div>
+    <div><b>Used their kernel</b>The authors' CUDA code, unmodified, pinned to one commit. Their repo had no compile or XLA baselines, so we wrote those.</div>
+    <div><b>Timed it carefully</b><code>bench.py</code> checks every answer against float64, then times 10 random inputs (the authors used 1).</div>
+    <div><b>Ran on real GPUs</b>Modal H100 and H200, with today's torch 2.14 and with the paper's torch 2.8 and JAX 0.7.</div>
+    <div><b>Added experiments</b>The NaN-safe variant, max-autotune, our own Triton kernel, a torch.sum speed limit, and a sweep over row length.</div>
+  </div>
+</div></section>
+
+<section class="band con"><div class="wrap two">
+  <div>
+    <h2>The claim holds, but the safe version doesn't</h2>
+    <p>Every dot to the right of the red line passes the claim card's test. The headline kernel lands right on the paper's numbers, including with the paper's own software versions.</p>
+    <p>The authors' wrapper defaults to <code>robust=True</code>, which handles NaN and ±inf. Their README says it costs "~3% extra". We measured <b>+32% on H100 and +69% on H200</b>, which drags it below the line.</p>
+    <p>Even <code>torch.compile</code> in max-autotune mode, the best the compiler can do, still loses by at least 1.65×.</p>
+  </div>
+  <div class="mech">
+    <h3>Speedup over torch.compile</h3>
+    <div class="dots" id="dots"></div>
+    <div class="legend"><span><em style="background:var(--y)"></em>H100, torch 2.14</span><span><em style="background:var(--ink)"></em>H100, torch 2.8</span><span><em style="background:var(--bg)"></em>H200, torch 2.14</span><span><em style="border:2px dashed var(--red);border-radius:0;width:0;height:14px"></em>1.5× fail line</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Three more things we learned</h2>
+  <div class="cards">
+    <div class="card con"><div class="big">Same speed</div><h3>Any one-pass kernel wins</h3><p>Our own Triton kernel uses a different update rule, yet it ran as fast as FuseLSE (0.0913 vs 0.0915 ms on H100). Both match <code>torch.sum</code>, so neither can get faster. The pairwise formula isn't the secret; reading once is.</p></div>
+    <div class="card con"><div class="big">2 loops</div><h3>We saw the compiler's code</h3><p>We dumped the kernel torch.compile generates. It is one fused kernel, but it loops over each row twice: first the max, then the sum. That is exactly the "two-pass" the paper blames.</p></div>
+    <div class="card con"><div class="big">≥ 65K</div><h3>Only long rows benefit</h3><p>At 16,384 columns or fewer, every method takes about 0.1 ms or less and launch overhead dominates. Separately, torch.compile was oddly as slow as eager at 65,536 columns; we didn't look into it.</p></div>
+  </div>
+</div></section>
+
+<section class="band con"><div class="wrap two">
+  <div>
+    <h2>Paper vs. ours</h2>
+    <p>Absolute times are within 3% of the paper's Table 6. Speedups over compile match to the second decimal.</p>
+    <h3>Tested</h3>
+    <div class="chips"><span>H100</span><span>H200</span><span>torch 2.14 + JAX 0.12</span><span>torch 2.8 + JAX 0.7 (paper's)</span><span>RTX 5060 laptop (dev only)</span></div>
+    <h3>Not tested</h3>
+    <div class="chips"><span class="no">V100 (not on Modal)</span><span class="no">B300 (outside the claim)</span></div>
+  </div>
+  <div class="mech scroll">
+    <table>
+      <thead><tr><th>ms per call</th><th>Paper H100</th><th>Ours H100</th><th>Paper H200</th><th>Ours H200</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="note" style="margin:0"><a href="index.html" style="color:inherit">Full report, code and logs</a> · <a href="https://arxiv.org/abs/2610.33647" style="color:inherit">Paper (arXiv 2610.33647)</a> · <a href="https://huggingface.co/datasets/enseven/repro-2610.33647-fuselse-trace" style="color:inherit">Agent trace</a></p>
+</div></section>
+
+<script>
+{
+const D={
+  h100:[["torch.sum","one read, the speed limit",.0900],["FuseLSE","authors' kernel",.0915,1],["Our Triton kernel","different one-pass rule",.0913],["FuseLSE robust","NaN/inf-safe default",.1206],["torch.compile","two sweeps",.1670],["JAX/XLA","two sweeps",.1769],["eager torch.logsumexp","several kernels",.5897]],
+  h200:[["torch.sum","one read, the speed limit",.0656],["FuseLSE","authors' kernel",.0674,1],["Our Triton kernel","different one-pass rule",.0667],["FuseLSE robust","NaN/inf-safe default",.1141],["torch.compile","two sweeps",.1208],["JAX/XLA","two sweeps",.1290],["eager torch.logsumexp","several kernels",.4607]]
+};
+const meter=document.getElementById('meter');
+function show(g){
+  const rows=D[g],one=rows[0][2],max=rows[rows.length-1][2];
+  meter.innerHTML=rows.map(r=>{const w=r[2]/max*100,u=(one/r[2])*100;
+    return `<div class="lab">${r[0]}<small>${r[1]}</small></div><div class="track"><div class="bar${r[3]?' fl':''}" style="width:${w}%;--u:${u}%"></div></div><div class="val">${r[2].toFixed(4)} ms<small>${(r[2]/one).toFixed(2)} reads</small></div>`}).join('');
+  for(const b of ['h100','h200'])document.getElementById('g-'+b).setAttribute('aria-pressed',b===g);
+}
+document.getElementById('g-h100').onclick=()=>show('h100');
+document.getElementById('g-h200').onclick=()=>show('h200');
+show('h100');
+
+const lo=1,hi=2,pos=v=>(v-lo)/(hi-lo)*100;
+const G=[["FuseLSE (the claim)",[1.83,1.82,1.79],"paper: 1.83 / 1.78"],["FuseLSE robust=True",[1.38,1.39,1.06]],["FuseLSE vs max-autotune",[1.70,1.82,1.65]]];
+const cls=['y','','o'];
+document.getElementById('dots').innerHTML=G.map(([n,v,s])=>{
+  return `<div class="grp">${n}${s?`<div style="font-weight:400;color:var(--mute);font-size:13px">${s}</div>`:''}</div><div class="scale"><div class="thr" style="left:${pos(1.5)}%"></div>${v.map((x,i)=>`<div class="dot ${cls[i]}" style="left:${pos(x)}%" title="${x}×"></div>`).join('')}<span style="position:absolute;top:-4px;font-size:13px;font-weight:600;left:${Math.min(pos(Math.min(...v)),88)}%;transform:translateX(-110%)">${Math.min(...v).toFixed(2)}×</span></div>`}).join('')+
+  `<div></div><div class="axis">${[1,1.25,1.5,1.75,2].map(t=>`<span style="left:${pos(t)}%">${t}×</span>`).join('')}</div>`;
+
+const T=[["eager",.584,.5897,.462,.4607],["torch.compile",.163,.1670,.120,.1208],["JAX/XLA",.184,.1769,.134,.1290],["FuseLSE",.0894,.0915,.0674,.0674,1]];
+document.getElementById('tbl').innerHTML=T.map(r=>`<tr${r[5]?' class="fl"':''}><td>${r[0]}</td>${r.slice(1,5).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>

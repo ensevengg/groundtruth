@@ -13,6 +13,8 @@ short_description: Reproducing FuseLSE's 1.8-2.1x speedup over torch.compile
 
 **Verdict: `verified`**. On H100 and H200, FuseLSE is 1.79–1.83× faster than `torch.compile` and 1.91–1.93× faster than JAX/XLA at (512, 128,256) fp32. That sits at the claimed 1.8–2.1× and well clear of the claim card's falsification line (< ~1.5×). The absolute latencies match the paper's Table 6 to within 3%. **Caveat:** the claim holds only for the authors' non-robust kernel. The NaN/inf-safe variant, which their drop-in wrapper uses by default, gets just 1.06–1.39× (see [Findings](#findings-beyond-the-claim)).
 
+**Explainer:** [a visual walkthrough of the reproduction](https://enseven-repro-2610-33647-fuselse.static.hf.space/explainer.html) (`explainer.html` in this Space). It covers why one pass beats two and shows every result as an interactive chart.
+
 ## Takeaway
 
 tldr; Instead of torch.compile's kernel running twice through a row of data, to find the max in one go and calculate the sum in another, FuseLSE uses a one pass kernel, by maintaining a running sum and max together and update the values (max replaced, sum rescaled) if a new, bigger max is discovered along the way.
