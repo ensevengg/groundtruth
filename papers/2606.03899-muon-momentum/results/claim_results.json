@@ -25,49 +25,55 @@
   "measured": {
     "pre": {
       "seeds": [
-        0
+        0,
+        1
       ],
       "runs": [
-        "pre_s0"
+        "pre_s0",
+        "pre_s1"
       ],
-      "val_loss": 3.148004062615437,
-      "val_loss_batch": 3.148440599809367,
-      "val_loss_galore": 3.0306717405042174,
-      "val_loss_std": NaN,
-      "gpu_hours": 2.304631666666667
+      "val_loss": 3.147151912457373,
+      "val_loss_batch": 3.1475764609393972,
+      "val_loss_galore": 3.0298400113393242,
+      "val_loss_std": 0.0012051223107131953,
+      "gpu_hours": 4.579641944444445
     },
     "post": {
       "seeds": [
-        0
+        0,
+        1
       ],
       "runs": [
-        "post_s0"
+        "post_s0",
+        "post_s1"
       ],
-      "val_loss": 3.313105973356545,
-      "val_loss_batch": 3.313467907779213,
-      "val_loss_galore": 3.1895262310958437,
-      "val_loss_std": NaN,
-      "gpu_hours": 2.2479830555555553
+      "val_loss": 3.31365648576655,
+      "val_loss_batch": 3.314019199153744,
+      "val_loss_galore": 3.190056941665284,
+      "val_loss_std": 0.0007785421164839725,
+      "gpu_hours": 4.602674166666667
     },
     "flat": {
       "seeds": [
-        0
+        0,
+        1
       ],
       "runs": [
-        "flat_s0"
+        "flat_s0",
+        "flat_s1"
       ],
-      "val_loss": 3.450409332280691,
-      "val_loss_batch": 3.4507326696166762,
-      "val_loss_galore": 3.3216562318401435,
-      "val_loss_std": NaN,
-      "gpu_hours": 2.3202
+      "val_loss": 3.4477331136030878,
+      "val_loss_batch": 3.448055564525791,
+      "val_loss_galore": 3.3190792866159504,
+      "val_loss_std": 0.003784744749742719,
+      "gpu_hours": 4.596137222222222
     }
   },
   "criterion": "falsified if Post-polar within 0.05 of Pre-polar or Polar-only matches Pre-polar",
   "verdict_by_criterion": "verified",
   "reasons": [
-    "Post-polar \u2212 Pre-polar = +0.1651 (criterion: falsified if \u2264 0.05)",
-    "Polar-only \u2212 Pre-polar = +0.3024 (criterion: falsified if Polar-only matches Pre-polar)",
+    "Post-polar \u2212 Pre-polar = +0.1665 (criterion: falsified if \u2264 0.05)",
+    "Polar-only \u2212 Pre-polar = +0.3006 (criterion: falsified if Polar-only matches Pre-polar)",
     "ordering Pre < Post < Polar-only: True"
   ]
 }
