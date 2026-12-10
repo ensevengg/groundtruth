@@ -1,0 +1,24 @@
+[project]
+name = "repro-2606-03899-muon-momentum"
+version = "0.1.0"
+description = "Reproduction of 'Denoise First, Orthogonalize Later: Understanding Momentum in Muon via Spectral Filtering' (NeurIPS 2026, arXiv 2606.03899), Table 6: LLaMA-350M on C4"
+requires-python = "==3.12.*"
+dependencies = [
+    "torch==2.10.0",
+    "numpy",
+    # tokenizer only (GaLore's torchrun_main.py uses AutoTokenizer.from_pretrained("t5-base"))
+    "transformers",
+    "sentencepiece",
+    "pytest",
+]
+
+[dependency-groups]
+cloud = ["modal"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

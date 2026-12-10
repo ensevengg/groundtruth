@@ -1,0 +1,73 @@
+{
+  "arxiv_id": "2606.03899",
+  "claim_source": "Table 6, page 34",
+  "metric": "C4 validation loss at step 3000",
+  "reported": {
+    "pre": {
+      "loss": 2.9696,
+      "std": 0.0002,
+      "lr": 0.02,
+      "beta": 0.95
+    },
+    "post": {
+      "loss": 3.1568,
+      "std": 0.0058,
+      "lr": 0.02,
+      "beta": 0.95
+    },
+    "flat": {
+      "loss": 3.2402,
+      "std": 0.0076,
+      "lr": 0.035,
+      "beta": null
+    }
+  },
+  "measured": {
+    "pre": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        "pre_s0"
+      ],
+      "val_loss": 3.148004062615437,
+      "val_loss_batch": 3.148440599809367,
+      "val_loss_galore": 3.0306717405042174,
+      "val_loss_std": NaN,
+      "gpu_hours": 2.304631666666667
+    },
+    "post": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        "post_s0"
+      ],
+      "val_loss": 3.313105973356545,
+      "val_loss_batch": 3.313467907779213,
+      "val_loss_galore": 3.1895262310958437,
+      "val_loss_std": NaN,
+      "gpu_hours": 2.2479830555555553
+    },
+    "flat": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        "flat_s0"
+      ],
+      "val_loss": 3.450409332280691,
+      "val_loss_batch": 3.4507326696166762,
+      "val_loss_galore": 3.3216562318401435,
+      "val_loss_std": NaN,
+      "gpu_hours": 2.3202
+    }
+  },
+  "criterion": "falsified if Post-polar within 0.05 of Pre-polar or Polar-only matches Pre-polar",
+  "verdict_by_criterion": "verified",
+  "reasons": [
+    "Post-polar \u2212 Pre-polar = +0.1651 (criterion: falsified if \u2264 0.05)",
+    "Polar-only \u2212 Pre-polar = +0.3024 (criterion: falsified if Polar-only matches Pre-polar)",
+    "ordering Pre < Post < Polar-only: True"
+  ]
+}

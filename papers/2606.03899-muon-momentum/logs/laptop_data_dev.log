@@ -1,0 +1,35 @@
+val shard 0: 6000 docs
+val shard 1: 6000 docs
+val shard 2: 6000 docs
+val shard 3: 6000 docs
+val shard 4: 6000 docs
+val shard 5: 6000 docs
+val shard 6: 6000 docs
+val shard 7: 6000 docs
+{
+  "split": "validation",
+  "ranks": 8,
+  "seed": 42,
+  "tokenizer": "t5-base",
+  "max_len": 1024,
+  "n_docs": 48000,
+  "n_tokens": 18608182,
+  "mean_doc_len": 387.67045833333333,
+  "frac_truncated": 0.11027083333333333
+}
+Error while downloading from https://huggingface.co/datasets/allenai/c4/resolve/main/en/c4-train.00000-of-01024.json.gz: The read operation timed out
+Trying to resume download...
+train shard 0: 356317 docs, 364s
+{
+  "split": "train",
+  "shards": [
+    0
+  ],
+  "seed": 42,
+  "tokenizer": "t5-base",
+  "max_len": 1024,
+  "n_docs": 60000,
+  "n_tokens": 23028553,
+  "mean_doc_len": 383.80921666666666,
+  "frac_truncated": 0.10868333333333334
+}
