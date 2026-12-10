@@ -1,0 +1,11 @@
+{
+  "split": "validation",
+  "ranks": 8,
+  "seed": 42,
+  "tokenizer": "t5-base",
+  "max_len": 1024,
+  "n_docs": 48000,
+  "n_tokens": 18608182,
+  "mean_doc_len": 387.67045833333333,
+  "frac_truncated": 0.11027083333333333
+}

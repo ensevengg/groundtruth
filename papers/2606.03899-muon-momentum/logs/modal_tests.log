@@ -1,0 +1,88 @@
+✓ Initialized. View run at 
+https://modal.com/apps/<workspace>/main/ap-A9IB7isOObqupJVQL8mfzH
+✓ Created objects.
+├── ✓ Uploaded 
+│   ./mod
+│   al_app.py
+├── ✓ Uploaded 
+│   ./tra
+│   in.py
+├── ✓ Uploaded 
+│   ./dat
+│   a.py
+├── ✓ Uploaded 
+│   ./opt
+│   imizers
+├── ✓ Uploaded 
+│   ./tes
+│   ts
+├── ✓ Uploaded 
+│   ./mod
+│   el.py
+├── ✓ Created Function build_data.
+├── ✓ Created Function tests.
+├── ✓ Created Function train.
+└── ✓ Created Function collect.
+Thu Dec 10 14:54:25 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA H100 80GB HBM3          On  |   00000000:C0:00.0 Off |                    0 |
+| N/A   51C    P0            146W /  700W |       4MiB /  81559MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+$ /usr/local/bin/python -m pytest tests -v
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /root/repro
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+tests/test_model.py::test_matches_hf_llama PASSED                        [ 11%]
+tests/test_model.py::test_shapes_and_param_split PASSED                  [ 22%]
+tests/test_model.py::test_packed_equals_padded[dtype0-False] PASSED      [ 33%]
+tests/test_model.py::test_packed_equals_padded[dtype1-False] PASSED      [ 44%]
+tests/test_model.py::test_packed_equals_padded[dtype2-True] PASSED       [ 55%]
+tests/test_model.py::test_packed_equals_padded[dtype3-True] PASSED       [ 66%]
+tests/test_model.py::test_loss_weights_match_galore_ddp PASSED           [ 77%]
+tests/test_model.py::test_gradient_matches_galore_ddp PASSED             [ 88%]
+tests/test_model.py::test_lr_schedule PASSED                             [100%]
+
+=============================== warnings summary ===============================
+tests/test_model.py::test_packed_equals_padded[dtype0-False]
+  /usr/local/lib/python3.12/site-packages/torch/nn/attention/flex_attention.py:1624: UserWarning: flex_attention called without torch.compile() - this will use an unfused implementation that materializes the full scores matrix instead of generating a fused kernel.
+  
+  SOLUTION: Use torch.compile(flex_attention)(...)
+  
+  If you want to debug your score_mod/mask_mod, you can set:
+  torch.nn.attention.flex_attention._FLEX_ATTENTION_DISABLE_COMPILE_DEBUG = True
+  
+  This will allow you to use print statements or breakpoints. Note: This doesn't work with the backwards pass and may produce incorrect results.
+    _warn_once(
+
+tests/test_model.py: 14 warnings
+  /usr/local/lib/python3.12/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+tests/test_model.py::test_packed_equals_padded[dtype2-True]
+  /usr/local/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 9 passed, 16 warnings in 29.07s ========================
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/<workspace>/main/ap-A9IB7isOObqupJVQL8mfzH

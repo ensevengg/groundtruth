@@ -1,0 +1,328 @@
+Installed 21 packages in 19ms
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/<workspace>/main/ap-tiPLTpx2hPvPgZxoDtP6XD
+Building image im-r2YIqy4p1J4tDmXIBMcqUn
+
+=> Step 0: FROM base
+
+=> Step 1: COPY /.requirements.txt /.requirements.txt
+
+=> Step 2: RUN python -m pip install -r /.requirements.txt --extra-index-url https://download.pytorch.org/whl/cu130
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple, https://download.pytorch.org/whl/cu130
+Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+Ignoring httpx2-jsfetch: markers 'sys_platform == "emscripten"' don't match your environment
+Collecting annotated-doc==0.0.7 (from -r /.requirements.txt (line 1))
+  Downloading http://pypi-mirror.modal.local:5555/simple/annotated-doc/annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+Collecting annotated-types==0.8.0 (from -r /.requirements.txt (line 2))
+  Downloading http://pypi-mirror.modal.local:5555/simple/annotated-types/annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting anyio==4.16.0 (from -r /.requirements.txt (line 3))
+  Downloading http://pypi-mirror.modal.local:5555/simple/anyio/anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting click==8.5.1 (from -r /.requirements.txt (line 4))
+  Downloading http://pypi-mirror.modal.local:5555/simple/click/click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting cuda-bindings==13.0.3 (from -r /.requirements.txt (line 6))
+  Downloading cuda_bindings-13.0.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting cuda-pathfinder==1.9.1 (from -r /.requirements.txt (line 7))
+  Downloading http://pypi-mirror.modal.local:5555/simple/cuda-pathfinder/cuda_pathfinder-1.9.1-py3-none-any.whl.metadata (1.9 kB)
+Collecting filelock==4.4.2 (from -r /.requirements.txt (line 8))
+  Downloading http://pypi-mirror.modal.local:5555/simple/filelock/filelock-4.4.2-py3-none-any.whl.metadata (2.3 kB)
+Collecting fsspec==2026.9.0 (from -r /.requirements.txt (line 9))
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting h11==0.16.0 (from -r /.requirements.txt (line 10))
+  Downloading http://pypi-mirror.modal.local:5555/simple/h11/h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting hf-xet==1.8.2 (from -r /.requirements.txt (line 11))
+  Downloading http://pypi-mirror.modal.local:5555/simple/hf-xet/hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting httpcore2==2.18.1 (from -r /.requirements.txt (line 12))
+  Downloading http://pypi-mirror.modal.local:5555/simple/httpcore2/httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting httpx2==2.18.1 (from -r /.requirements.txt (line 13))
+  Downloading http://pypi-mirror.modal.local:5555/simple/httpx2/httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting huggingface-hub==2.7.0 (from -r /.requirements.txt (line 15))
+  Downloading http://pypi-mirror.modal.local:5555/simple/huggingface-hub/huggingface_hub-2.7.0-py3-none-any.whl.metadata (16 kB)
+Collecting idna==3.21 (from -r /.requirements.txt (line 16))
+  Downloading http://pypi-mirror.modal.local:5555/simple/idna/idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting iniconfig==2.3.1 (from -r /.requirements.txt (line 17))
+  Downloading http://pypi-mirror.modal.local:5555/simple/iniconfig/iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting jinja2==3.1.6 (from -r /.requirements.txt (line 18))
+  Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting kernels==0.19.1 (from -r /.requirements.txt (line 19))
+  Downloading http://pypi-mirror.modal.local:5555/simple/kernels/kernels-0.19.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.2 kB)
+Collecting markdown-it-py==4.3.0 (from -r /.requirements.txt (line 20))
+  Downloading http://pypi-mirror.modal.local:5555/simple/markdown-it-py/markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting markupsafe==3.0.4 (from -r /.requirements.txt (line 21))
+  Downloading http://pypi-mirror.modal.local:5555/simple/markupsafe/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Collecting mdurl==0.1.2 (from -r /.requirements.txt (line 22))
+  Downloading http://pypi-mirror.modal.local:5555/simple/mdurl/mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Collecting mpmath==1.3.0 (from -r /.requirements.txt (line 23))
+  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting networkx==3.7 (from -r /.requirements.txt (line 24))
+  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting numpy==2.5.5 (from -r /.requirements.txt (line 25))
+  Downloading http://pypi-mirror.modal.local:5555/simple/numpy/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting nvidia-cublas==13.1.0.3 (from -r /.requirements.txt (line 26))
+  Downloading https://pypi.nvidia.com/nvidia-cublas/nvidia_cublas-13.1.0.3-py3-none-manylinux_2_27_x86_64.whl (423.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 423.1/423.1 MB 133.0 MB/s eta 0:00:00
+Collecting nvidia-cuda-cupti==13.0.85 (from -r /.requirements.txt (line 27))
+  Downloading https://pypi.nvidia.com/nvidia-cuda-cupti/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl (10.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 162.7 MB/s eta 0:00:00
+Collecting nvidia-cuda-nvrtc==13.0.88 (from -r /.requirements.txt (line 28))
+  Downloading https://pypi.nvidia.com/nvidia-cuda-nvrtc/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (90.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.2/90.2 MB 144.3 MB/s eta 0:00:00
+Collecting nvidia-cuda-runtime==13.0.96 (from -r /.requirements.txt (line 29))
+  Downloading https://pypi.nvidia.com/nvidia-cuda-runtime/nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 153.1 MB/s eta 0:00:00
+Collecting nvidia-cudnn-cu13==9.15.1.9 (from -r /.requirements.txt (line 30))
+  Downloading https://pypi.nvidia.com/nvidia-cudnn-cu13/nvidia_cudnn_cu13-9.15.1.9-py3-none-manylinux_2_27_x86_64.whl (351.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 351.3/351.3 MB 124.2 MB/s eta 0:00:00
+Collecting nvidia-cufft==12.0.0.61 (from -r /.requirements.txt (line 31))
+  Downloading https://pypi.nvidia.com/nvidia-cufft/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (214.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 214.1/214.1 MB 131.7 MB/s eta 0:00:00
+Collecting nvidia-cufile==1.15.1.6 (from -r /.requirements.txt (line 32))
+  Downloading https://pypi.nvidia.com/nvidia-cufile/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 194.7 MB/s eta 0:00:00
+Collecting nvidia-curand==10.4.0.35 (from -r /.requirements.txt (line 33))
+  Downloading https://pypi.nvidia.com/nvidia-curand/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl (59.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.5/59.5 MB 141.1 MB/s eta 0:00:00
+Collecting nvidia-cusolver==12.0.4.66 (from -r /.requirements.txt (line 34))
+  Downloading https://pypi.nvidia.com/nvidia-cusolver/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl (200.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 200.9/200.9 MB 141.3 MB/s eta 0:00:00
+Collecting nvidia-cusparse==12.6.3.3 (from -r /.requirements.txt (line 35))
+  Downloading https://pypi.nvidia.com/nvidia-cusparse/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (145.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 145.9/145.9 MB 157.2 MB/s eta 0:00:00
+Collecting nvidia-cusparselt-cu13==0.8.0 (from -r /.requirements.txt (line 36))
+  Downloading https://pypi.nvidia.com/nvidia-cusparselt-cu13/nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl (169.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 169.9/169.9 MB 139.4 MB/s eta 0:00:00
+Collecting nvidia-nccl-cu13==2.28.9 (from -r /.requirements.txt (line 37))
+  Downloading nvidia_nccl_cu13-2.28.9-py3-none-manylinux_2_18_x86_64.whl.metadata (2.0 kB)
+Collecting nvidia-nvjitlink==13.0.88 (from -r /.requirements.txt (line 38))
+  Downloading https://pypi.nvidia.com/nvidia-nvjitlink/nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (40.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.7/40.7 MB 169.2 MB/s eta 0:00:00
+Collecting nvidia-nvshmem-cu13==3.4.5 (from -r /.requirements.txt (line 39))
+  Downloading https://pypi.nvidia.com/nvidia-nvshmem-cu13/nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (60.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.4/60.4 MB 125.8 MB/s eta 0:00:00
+Collecting nvidia-nvtx==13.0.85 (from -r /.requirements.txt (line 40))
+  Downloading https://pypi.nvidia.com/nvidia-nvtx/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (148 kB)
+Collecting packaging==26.4 (from -r /.requirements.txt (line 41))
+  Downloading http://pypi-mirror.modal.local:5555/simple/packaging/packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy==1.7.0 (from -r /.requirements.txt (line 42))
+  Downloading http://pypi-mirror.modal.local:5555/simple/pluggy/pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pydantic==2.14.4 (from -r /.requirements.txt (line 43))
+  Downloading http://pypi-mirror.modal.local:5555/simple/pydantic/pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+Collecting pydantic-core==2.50.5 (from -r /.requirements.txt (line 44))
+  Downloading http://pypi-mirror.modal.local:5555/simple/pydantic-core/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting pygments==2.21.0 (from -r /.requirements.txt (line 45))
+  Downloading http://pypi-mirror.modal.local:5555/simple/pygments/pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting pytest==9.2.0 (from -r /.requirements.txt (line 46))
+  Downloading http://pypi-mirror.modal.local:5555/simple/pytest/pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pyyaml==6.0.4 (from -r /.requirements.txt (line 47))
+  Downloading http://pypi-mirror.modal.local:5555/simple/pyyaml/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting regex==2026.12.8 (from -r /.requirements.txt (line 48))
+  Downloading http://pypi-mirror.modal.local:5555/simple/regex/regex-2026.12.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (42 kB)
+Collecting rich==15.0.0 (from -r /.requirements.txt (line 49))
+  Downloading http://pypi-mirror.modal.local:5555/simple/rich/rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting safetensors==0.8.0 (from -r /.requirements.txt (line 50))
+  Downloading http://pypi-mirror.modal.local:5555/simple/safetensors/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Collecting sentencepiece==0.2.3 (from -r /.requirements.txt (line 51))
+  Downloading http://pypi-mirror.modal.local:5555/simple/sentencepiece/sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (34 kB)
+Collecting setuptools==84.2.1 (from -r /.requirements.txt (line 52))
+  Downloading http://pypi-mirror.modal.local:5555/simple/setuptools/setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting shellingham==1.5.4 (from -r /.requirements.txt (line 53))
+  Downloading http://pypi-mirror.modal.local:5555/simple/shellingham/shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+Collecting sympy==1.14.0 (from -r /.requirements.txt (line 54))
+  Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting tokenizers==0.23.3 (from -r /.requirements.txt (line 55))
+  Downloading http://pypi-mirror.modal.local:5555/simple/tokenizers/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+Collecting tomlkit==0.15.3 (from -r /.requirements.txt (line 56))
+  Downloading http://pypi-mirror.modal.local:5555/simple/tomlkit/tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+Collecting torch==2.10.0+cu130 (from -r /.requirements.txt (line 57))
+  Downloading https://download-r2.pytorch.org/whl/cu130/torch-2.10.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (30 kB)
+Collecting tqdm==4.70.1 (from -r /.requirements.txt (line 58))
+  Downloading http://pypi-mirror.modal.local:5555/simple/tqdm/tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting transformers==5.27.0 (from -r /.requirements.txt (line 59))
+  Downloading http://pypi-mirror.modal.local:5555/simple/transformers/transformers-5.27.0-py3-none-any.whl.metadata (27 kB)
+Collecting triton==3.6.0 (from -r /.requirements.txt (line 60))
+  Downloading https://download-r2.pytorch.org/whl/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.7 kB)
+Collecting truststore==0.10.5 (from -r /.requirements.txt (line 61))
+  Downloading http://pypi-mirror.modal.local:5555/simple/truststore/truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting typer==0.29.3 (from -r /.requirements.txt (line 62))
+  Downloading http://pypi-mirror.modal.local:5555/simple/typer/typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+Collecting typing-extensions==4.16.0 (from -r /.requirements.txt (line 63))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting typing-inspection==0.4.5 (from -r /.requirements.txt (line 64))
+  Downloading http://pypi-mirror.modal.local:5555/simple/typing-inspection/typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/annotated-doc/annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/annotated-types/annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/anyio/anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/click/click-8.5.1-py3-none-any.whl (126 kB)
+Downloading cuda_bindings-13.0.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.1/12.1 MB 139.5 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/cuda-pathfinder/cuda_pathfinder-1.9.1-py3-none-any.whl (63 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/filelock/filelock-4.4.2-py3-none-any.whl (248 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/h11/h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/hf-xet/hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 805.7 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/httpcore2/httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/httpx2/httpx2-2.18.1-py3-none-any.whl (99 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/huggingface-hub/huggingface_hub-2.7.0-py3-none-any.whl (869 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 870.0/870.0 kB 696.3 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/idna/idna-3.21-py3-none-any.whl (69 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/iniconfig/iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/kernels/kernels-0.19.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 299.9 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/markdown-it-py/markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/mdurl/mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/markupsafe/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 221.1 MB/s eta 0:00:00
+Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 183.6 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/numpy/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 661.6 MB/s eta 0:00:00
+Downloading nvidia_nccl_cu13-2.28.9-py3-none-manylinux_2_18_x86_64.whl (196.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 196.5/196.5 MB 142.9 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/packaging/packaging-26.4-py3-none-any.whl (140 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/pluggy/pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/pydantic/pydantic-2.14.4-py3-none-any.whl (494 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/pydantic-core/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 350.4 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/pygments/pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 746.1 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/pytest/pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/pyyaml/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 663.0 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/regex/regex-2026.12.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (823 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 823.7/823.7 kB 231.0 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/rich/rich-15.0.0-py3-none-any.whl (310 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/safetensors/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/sentencepiece/sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 256.4 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/setuptools/setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 228.1 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/shellingham/shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 169.4 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/tokenizers/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 369.4 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/tomlkit/tomlkit-0.15.3-py3-none-any.whl (55 kB)
+Downloading https://download-r2.pytorch.org/whl/cu130/torch-2.10.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl (641.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 641.7/641.7 MB 163.1 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/tqdm/tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/transformers/transformers-5.27.0-py3-none-any.whl (14.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.0/14.0 MB 873.6 MB/s eta 0:00:00
+Downloading https://download-r2.pytorch.org/whl/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (188.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 188.3/188.3 MB 170.6 MB/s eta 0:00:00
+Downloading http://pypi-mirror.modal.local:5555/simple/truststore/truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/typer/typer-0.29.3-py3-none-any.whl (121 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading http://pypi-mirror.modal.local:5555/simple/typing-inspection/typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Installing collected packages: nvidia-cusparselt-cu13, mpmath, typing-extensions, truststore, triton, tqdm, tomlkit, sympy, shellingham, setuptools, sentencepiece, safetensors, regex, pyyaml, pygments, pluggy, packaging, nvidia-nvtx, nvidia-nvshmem-cu13, nvidia-nvjitlink, nvidia-nccl-cu13, nvidia-curand, nvidia-cufile, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-cupti, nvidia-cublas, numpy, networkx, mdurl, markupsafe, iniconfig, idna, hf-xet, h11, fsspec, filelock, cuda-pathfinder, click, annotated-types, annotated-doc, typing-inspection, pytest, pydantic-core, nvidia-cusparse, nvidia-cufft, nvidia-cudnn-cu13, markdown-it-py, jinja2, httpcore2, cuda-bindings, anyio, rich, pydantic, nvidia-cusolver, httpx2, typer, torch, huggingface-hub, tokenizers, kernels, transformers
+
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 cuda-bindings-13.0.3 cuda-pathfinder-1.9.1 filelock-4.4.2 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-2.7.0 idna-3.21 iniconfig-2.3.1 jinja2-3.1.6 kernels-0.19.1 markdown-it-py-4.3.0 markupsafe-3.0.4 mdurl-0.1.2 mpmath-1.3.0 networkx-3.7 numpy-2.5.5 nvidia-cublas-13.1.0.3 nvidia-cuda-cupti-13.0.85 nvidia-cuda-nvrtc-13.0.88 nvidia-cuda-runtime-13.0.96 nvidia-cudnn-cu13-9.15.1.9 nvidia-cufft-12.0.0.61 nvidia-cufile-1.15.1.6 nvidia-curand-10.4.0.35 nvidia-cusolver-12.0.4.66 nvidia-cusparse-12.6.3.3 nvidia-cusparselt-cu13-0.8.0 nvidia-nccl-cu13-2.28.9 nvidia-nvjitlink-13.0.88 nvidia-nvshmem-cu13-3.4.5 nvidia-nvtx-13.0.85 packaging-26.4 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 pyyaml-6.0.4 regex-2026.12.8 rich-15.0.0 safetensors-0.8.0 sentencepiece-0.2.3 setuptools-84.2.1 shellingham-1.5.4 sympy-1.14.0 tokenizers-0.23.3 tomlkit-0.15.3 torch-2.10.0+cu130 tqdm-4.70.1 transformers-5.27.0 triton-3.6.0 truststore-0.10.5 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5
+
+[notice] A new release of pip is available: 25.1.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 5.00s
+
+Built image im-r2YIqy4p1J4tDmXIBMcqUn in 84.40s
+
+
+Building image im-BdhG96QDoTlnp4YOyDW1p3
+
+=> Step 0: FROM base
+
+=> Step 1: ENV HF_HOME=/root/hf
+
+=> Step 2: ENV PYTHONUNBUFFERED=1
+
+=> Step 3: ENV HF_HUB_DISABLE_XET=1
+
+=> Step 4: ENV TORCHINDUCTOR_CACHE_DIR=/vol/inductor-cache
+Saving image...
+Image saved, took 730.52ms
+
+Built image im-BdhG96QDoTlnp4YOyDW1p3 in 1.64s
+
+
+✓ Created objects.
+├── ✓ Uploaded 
+│   ./mod
+│   al_app.py
+├── ✓ Uploaded 
+│   ./tra
+│   in.py
+├── ✓ Uploaded 
+│   ./mod
+│   el.py
+├── ✓ Uploaded 
+│   ./dat
+│   a.py
+├── ✓ Uploaded 
+│   ./tes
+│   ts
+├── ✓ Uploaded 
+│   ./opt
+│   imizers
+├── ✓ Created Function build_data.
+├── ✓ Created Function tests.
+├── ✓ Created Function train.
+└── ✓ Created Function collect.
+$ /usr/local/bin/python data.py --split val --out /vol/data/val
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+val shard 0: 6000 docs
+val shard 1: 6000 docs
+val shard 2: 6000 docs
+val shard 3: 6000 docs
+val shard 4: 6000 docs
+val shard 5: 6000 docs
+val shard 6: 6000 docs
+val shard 7: 6000 docs
+{
+  "split": "validation",
+  "ranks": 8,
+  "seed": 42,
+  "tokenizer": "t5-base",
+  "max_len": 1024,
+  "n_docs": 48000,
+  "n_tokens": 18608182,
+  "mean_doc_len": 387.67045833333333,
+  "frac_truncated": 0.11027083333333333
+}
+$ /usr/local/bin/python data.py --split train --out /vol/data/train --shards 10 --n-docs 3072000
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+train shard 0: 356317 docs, 118s
+train shard 1: 356318 docs, 119s
+train shard 2: 356317 docs, 120s
+train shard 3: 356317 docs, 123s
+train shard 4: 356317 docs, 129s
+train shard 5: 356318 docs, 126s
+train shard 6: 356317 docs, 124s
+train shard 7: 356317 docs, 118s
+train shard 8: 356317 docs, 120s
+train shard 9: 356318 docs, 130s
+{
+  "split": "train",
+  "shards": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "seed": 42,
+  "tokenizer": "t5-base",
+  "max_len": 1024,
+  "n_docs": 3072000,
+  "n_tokens": 1183738943,
+  "mean_doc_len": 385.33168717447916,
+  "frac_truncated": 0.10861197916666666
+}
+fetched into ./results/modal
+✓ App completed. View run at 
+https://modal.com/apps/<workspace>/main/ap-tiPLTpx2hPvPgZxoDtP6XD

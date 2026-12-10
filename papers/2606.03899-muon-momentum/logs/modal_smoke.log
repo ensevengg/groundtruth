@@ -1,0 +1,61 @@
+✓ Initialized. View run at 
+https://modal.com/apps/<workspace>/main/ap-321mT1h361YuyYFSzLYPjh
+✓ Created objects.
+├── ✓ Uploaded 
+│   ./mod
+│   al_app.py
+├── ✓ Uploaded 
+│   ./mod
+│   el.py
+├── ✓ Uploaded 
+│   ./tra
+│   in.py
+├── ✓ Uploaded 
+│   ./dat
+│   a.py
+├── ✓ Uploaded 
+│   ./opt
+│   imizers
+├── ✓ Uploaded 
+│   ./tes
+│   ts
+├── ✓ Created Function build_data.
+├── ✓ Created Function tests.
+├── ✓ Created Function train.
+└── ✓ Created Function collect.
+$ /usr/local/bin/python train.py --train-dir /vol/data/train --val-dir /vol/data/val --out /vol/runs/smoke_pre --pipeline pre --lr-muon 0.02 --beta 0.95 --max-steps-this-run 30 --eval-every 30 --eval-max-batches 3
+{"step": 1, "loss": 10.579522132873535, "lr_mult": 0.0, "lr_muon": 0.0, "tokens": 405829, "micro_batches": 13, "step_s": 47.395, "tok_per_s": 8563, "elapsed_s": 47.4}
+{"step": 2, "loss": 10.570731163024902, "lr_mult": 0.001, "lr_muon": 2e-05, "tokens": 396446, "micro_batches": 13, "step_s": 2.955, "tok_per_s": 134167, "elapsed_s": 50.4}
+{"step": 3, "loss": 10.579901695251465, "lr_mult": 0.002, "lr_muon": 4e-05, "tokens": 396627, "micro_batches": 13, "step_s": 2.92, "tok_per_s": 135835, "elapsed_s": 53.3}
+{"step": 4, "loss": 10.570979118347168, "lr_mult": 0.003, "lr_muon": 6e-05, "tokens": 387748, "micro_batches": 12, "step_s": 2.423, "tok_per_s": 160020, "elapsed_s": 55.7}
+{"step": 5, "loss": 10.578615188598633, "lr_mult": 0.004, "lr_muon": 8e-05, "tokens": 394865, "micro_batches": 13, "step_s": 3.025, "tok_per_s": 130523, "elapsed_s": 58.7}
+{"step": 6, "loss": 10.571074485778809, "lr_mult": 0.005, "lr_muon": 0.0001, "tokens": 395684, "micro_batches": 13, "step_s": 2.968, "tok_per_s": 133309, "elapsed_s": 61.7}
+{"step": 7, "loss": 10.572185516357422, "lr_mult": 0.006, "lr_muon": 0.00012, "tokens": 398951, "micro_batches": 13, "step_s": 2.906, "tok_per_s": 137265, "elapsed_s": 64.6}
+{"step": 8, "loss": 10.573272705078125, "lr_mult": 0.007, "lr_muon": 0.00014000000000000001, "tokens": 406712, "micro_batches": 13, "step_s": 2.739, "tok_per_s": 148487, "elapsed_s": 67.3}
+{"step": 9, "loss": 10.570037841796875, "lr_mult": 0.008, "lr_muon": 0.00016, "tokens": 390755, "micro_batches": 13, "step_s": 3.16, "tok_per_s": 123668, "elapsed_s": 70.5}
+{"step": 10, "loss": 10.567702293395996, "lr_mult": 0.009, "lr_muon": 0.00017999999999999998, "tokens": 382270, "micro_batches": 12, "step_s": 2.463, "tok_per_s": 155181, "elapsed_s": 73.0}
+{"step": 11, "loss": 10.567304611206055, "lr_mult": 0.01, "lr_muon": 0.0002, "tokens": 401790, "micro_batches": 13, "step_s": 2.798, "tok_per_s": 143617, "elapsed_s": 75.8}
+{"step": 12, "loss": 10.564081192016602, "lr_mult": 0.011, "lr_muon": 0.00021999999999999998, "tokens": 376312, "micro_batches": 12, "step_s": 2.508, "tok_per_s": 150050, "elapsed_s": 78.3}
+{"step": 13, "loss": 10.563207626342773, "lr_mult": 0.012, "lr_muon": 0.00024, "tokens": 393197, "micro_batches": 13, "step_s": 3.08, "tok_per_s": 127668, "elapsed_s": 81.3}
+{"step": 14, "loss": 10.553760528564453, "lr_mult": 0.013, "lr_muon": 0.00026, "tokens": 408914, "micro_batches": 13, "step_s": 2.705, "tok_per_s": 151197, "elapsed_s": 84.1}
+{"step": 15, "loss": 10.555006980895996, "lr_mult": 0.014, "lr_muon": 0.00028000000000000003, "tokens": 382263, "micro_batches": 12, "step_s": 2.474, "tok_per_s": 154498, "elapsed_s": 86.5}
+{"step": 16, "loss": 10.546347618103027, "lr_mult": 0.015, "lr_muon": 0.0003, "tokens": 397897, "micro_batches": 13, "step_s": 2.911, "tok_per_s": 136682, "elapsed_s": 89.4}
+{"step": 17, "loss": 10.544013977050781, "lr_mult": 0.016, "lr_muon": 0.00032, "tokens": 397973, "micro_batches": 13, "step_s": 2.895, "tok_per_s": 137473, "elapsed_s": 92.3}
+{"step": 18, "loss": 10.538945198059082, "lr_mult": 0.017, "lr_muon": 0.00034, "tokens": 380459, "micro_batches": 12, "step_s": 2.471, "tok_per_s": 153959, "elapsed_s": 94.8}
+{"step": 19, "loss": 10.529814720153809, "lr_mult": 0.018, "lr_muon": 0.00035999999999999997, "tokens": 389954, "micro_batches": 13, "step_s": 3.162, "tok_per_s": 123337, "elapsed_s": 98.0}
+{"step": 20, "loss": 10.522181510925293, "lr_mult": 0.019, "lr_muon": 0.00038, "tokens": 384782, "micro_batches": 12, "step_s": 2.457, "tok_per_s": 156581, "elapsed_s": 100.4}
+{"step": 21, "loss": 10.510683059692383, "lr_mult": 0.02, "lr_muon": 0.0004, "tokens": 387157, "micro_batches": 12, "step_s": 2.443, "tok_per_s": 158456, "elapsed_s": 102.9}
+{"step": 22, "loss": 10.505367279052734, "lr_mult": 0.021, "lr_muon": 0.00042, "tokens": 400732, "micro_batches": 13, "step_s": 2.872, "tok_per_s": 139515, "elapsed_s": 105.7}
+{"step": 23, "loss": 10.495196342468262, "lr_mult": 0.022, "lr_muon": 0.00043999999999999996, "tokens": 399573, "micro_batches": 13, "step_s": 2.896, "tok_per_s": 137966, "elapsed_s": 108.6}
+{"step": 24, "loss": 10.481579780578613, "lr_mult": 0.023, "lr_muon": 0.00046, "tokens": 400629, "micro_batches": 13, "step_s": 2.854, "tok_per_s": 140378, "elapsed_s": 111.5}
+{"step": 25, "loss": 10.470182418823242, "lr_mult": 0.024, "lr_muon": 0.00048, "tokens": 401399, "micro_batches": 13, "step_s": 2.846, "tok_per_s": 141029, "elapsed_s": 114.3}
+{"step": 26, "loss": 10.454032897949219, "lr_mult": 0.025, "lr_muon": 0.0005, "tokens": 403680, "micro_batches": 13, "step_s": 3.349, "tok_per_s": 120545, "elapsed_s": 117.7}
+{"step": 27, "loss": 10.438309669494629, "lr_mult": 0.026, "lr_muon": 0.00052, "tokens": 376184, "micro_batches": 12, "step_s": 2.515, "tok_per_s": 149572, "elapsed_s": 120.2}
+{"step": 28, "loss": 10.425507545471191, "lr_mult": 0.027, "lr_muon": 0.00054, "tokens": 386349, "micro_batches": 12, "step_s": 2.439, "tok_per_s": 158405, "elapsed_s": 122.6}
+{"step": 29, "loss": 10.409455299377441, "lr_mult": 0.028, "lr_muon": 0.0005600000000000001, "tokens": 390355, "micro_batches": 13, "step_s": 3.153, "tok_per_s": 123814, "elapsed_s": 125.8}
+{"step": 30, "loss": 10.390449523925781, "lr_mult": 0.029, "lr_muon": 0.00058, "tokens": 405811, "micro_batches": 13, "step_s": 2.748, "tok_per_s": 147700, "elapsed_s": 128.5}
+{"step": 30, "event": "eval", "val_loss": 10.36649270336174, "val_loss_batch": 10.366587630285034, "val_loss_galore": 7.774940722713776, "val_tokens": 1217681, "val_label_tokens": 1214609, "val_batches": 24, "eval_s": 25.6}
+fetched into ./results/modal
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/<workspace>/main/ap-321mT1h361YuyYFSzLYPjh

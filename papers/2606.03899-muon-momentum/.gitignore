@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+data/
+*.pt
+runs_dev/
+third_party/

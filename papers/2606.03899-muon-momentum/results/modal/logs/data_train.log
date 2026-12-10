@@ -1,0 +1,33 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+train shard 0: 356317 docs, 118s
+train shard 1: 356318 docs, 119s
+train shard 2: 356317 docs, 120s
+train shard 3: 356317 docs, 123s
+train shard 4: 356317 docs, 129s
+train shard 5: 356318 docs, 126s
+train shard 6: 356317 docs, 124s
+train shard 7: 356317 docs, 118s
+train shard 8: 356317 docs, 120s
+train shard 9: 356318 docs, 130s
+{
+  "split": "train",
+  "shards": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "seed": 42,
+  "tokenizer": "t5-base",
+  "max_len": 1024,
+  "n_docs": 3072000,
+  "n_tokens": 1183738943,
+  "mean_doc_len": 385.33168717447916,
+  "frac_truncated": 0.10861197916666666
+}

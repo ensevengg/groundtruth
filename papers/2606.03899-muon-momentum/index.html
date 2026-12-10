@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muon Momentum Reproduction</title>
+<style>
+  :root { --bg:#fbfbfa; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --card:#ffffff;
+          --ok:#1a7f37; --okbg:#e6f4ea; --accent:#3b5bdb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141416; --fg:#ececee; --muted:#a0a3a8; --line:#2c2c30; --card:#1c1c1f;
+            --ok:#56d364; --okbg:#12261a; --accent:#8ea6ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:1.6rem; line-height:1.25; margin:0 0 6px; }
+  h2 { font-size:1.15rem; margin:36px 0 10px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  a { color:var(--accent); }
+  .verdict { display:flex; gap:14px; align-items:flex-start; background:var(--okbg); border-radius:10px; padding:16px 18px; }
+  .badge { font-weight:700; color:var(--ok); border:1.5px solid var(--ok); border-radius:999px; padding:2px 12px; white-space:nowrap; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { color:var(--muted); font-weight:600; font-size:.82rem; }
+  tr:last-child td { border-bottom:0; }
+  tr.hl td { font-weight:700; }
+  .paper { color:var(--muted); font-weight:400; }
+  img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  ul { padding-left:20px; } li { margin:6px 0; }
+  code { font-size:.88em; background:var(--line); padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:.85rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Muon: momentum before orthogonalization (Table 6)</h1>
+  <p class="sub">Reproduction of arXiv <a href="https://arxiv.org/abs/2606.03899">2606.03899</a>, “Denoise First, Orthogonalize Later” (NeurIPS 2026).
+    LLaMA-350M on C4, 3000 steps, one Modal H100 per run. Full details in the <a href="README.md">README</a>.</p>
+
+  <div class="verdict">
+    <span class="badge">verified</span>
+    <div>Standard Muon (average gradients, then orthogonalize) beats both alternatives by wide margins:
+      <b>0.165</b> lower validation loss than Post-polar (paper 0.187) and <b>0.302</b> lower than Polar-only (paper 0.271).
+      The claim card's falsification margin is ~0.05. Absolute losses are 0.16–0.21 above the paper's; about 0.12 of that
+      matches an averaging quirk in GaLore's eval loop.</div>
+  </div>
+
+  <h2>Validation loss at step 3000</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Pipeline</th><th>Muon LR</th><th>β</th><th>Paper (3 seeds)</th><th>Ours (true mean)</th><th>Ours (GaLore formula)</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Pre-polar O(M<sub>t</sub>), standard Muon</td><td>0.020</td><td>0.95</td><td class="paper">2.9696</td><td>3.1480</td><td>3.0307</td></tr>
+      <tr><td>Post-polar, momentum over O(G<sub>t</sub>)</td><td>0.020</td><td>0.95</td><td class="paper">3.1568</td><td>3.3131</td><td>3.1895</td></tr>
+      <tr><td>Polar-only O(G<sub>t</sub>), no momentum</td><td>0.035</td><td>–</td><td class="paper">3.2402</td><td>3.4504</td><td>3.3217</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>The gaps (this is the claim)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Gap</th><th>Paper</th><th>Ours</th><th>Falsified if</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Post-polar − Pre-polar</td><td class="paper">+0.187</td><td>+0.165</td><td>≤ ~0.05</td></tr>
+      <tr class="hl"><td>Polar-only − Pre-polar</td><td class="paper">+0.271</td><td>+0.302</td><td>≈ 0</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Training curves</h2>
+  <img src="results/val_loss_curves.png" alt="Validation loss over training for the three Muon pipelines, with the paper's Table 6 values as stars at step 3000">
+
+  <h2>How it was done</h2>
+  <ul>
+    <li>The authors' own optimizer code (<code>Muon</code>, <code>MuonReversed</code>, <code>MuonFlat</code>), vendored verbatim from <a href="https://github.com/yinleung/Denoise-Ortho">Denoise-Ortho</a>.</li>
+    <li>The LLaMA setup in the paper's Table 2 is GaLore's <code>torchrun_main.py</code>, so we follow it: <code>t5-base</code> tokenizer, documents truncated at 1024, bf16 parameters, cosine schedule with 1000 warmup steps, ~10M-token eval.</li>
+    <li>Documents are packed with a per-document causal mask instead of padded (2.5× less compute); tests show the same logits and gradients as GaLore's padded 8-GPU loss.</li>
+    <li>Deviations: one seed instead of three, the paper's tuned LR/β instead of a re-sweep, one H100 instead of 8× L40S, a different random C4 sample.</li>
+  </ul>
+
+  <footer>Code, logs and every eval: <a href="README.md">README</a> · <a href="results/summary.md">summary.md</a> · <a href="results/claim_results.json">claim_results.json</a>. Agent: Claude Code.</footer>
+</main>
+</body>
+</html>
