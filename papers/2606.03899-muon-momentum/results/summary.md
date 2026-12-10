@@ -2,31 +2,37 @@
 
 | Pipeline | LR | β | Paper loss | Ours: val loss (true mean) | Ours: GaLore eval formula | Seeds | Δ vs paper (true) |
 |---|---|---|---|---|---|---|---|
-| Pre-polar O(M_t) (standard Muon) | 0.02 | 0.95 | 2.9696 ± 0.0002 | **3.1480** | 3.0307 | 1 | +0.1784 |
-| Post-polar (momentum over O(G_t)) | 0.02 | 0.95 | 3.1568 ± 0.0058 | **3.3131** | 3.1895 | 1 | +0.1563 |
-| Polar-only O(G_t) | 0.035 | – | 3.2402 ± 0.0076 | **3.4504** | 3.3217 | 1 | +0.2102 |
+| Pre-polar O(M_t) (standard Muon) | 0.02 | 0.95 | 2.9696 ± 0.0002 | **3.1472** ± 0.0012 | 3.0298 | 2 | +0.1776 |
+| Post-polar (momentum over O(G_t)) | 0.02 | 0.95 | 3.1568 ± 0.0058 | **3.3137** ± 0.0008 | 3.1901 | 2 | +0.1569 |
+| Polar-only O(G_t) | 0.035 | – | 3.2402 ± 0.0076 | **3.4477** ± 0.0038 | 3.3191 | 2 | +0.2075 |
 
 ## Gaps (the claim)
 
 | Gap | Paper | Ours (true mean) | Ours (GaLore formula) |
 |---|---|---|---|
-| Post-polar − Pre-polar | +0.1872 | +0.1651 | +0.1589 |
-| Polar-only − Pre-polar | +0.2706 | +0.3024 | +0.2910 |
+| Post-polar − Pre-polar | +0.1872 | +0.1665 | +0.1602 |
+| Polar-only − Pre-polar | +0.2706 | +0.3006 | +0.2892 |
 
-**Criterion check:** Post-polar − Pre-polar = +0.1651 (criterion: falsified if ≤ 0.05); Polar-only − Pre-polar = +0.3024 (criterion: falsified if Polar-only matches Pre-polar); ordering Pre < Post < Polar-only: True → **verified** (by the claim card's criterion).
+**Criterion check:** Post-polar − Pre-polar = +0.1665 (criterion: falsified if ≤ 0.05); Polar-only − Pre-polar = +0.3006 (criterion: falsified if Polar-only matches Pre-polar); ordering Pre < Post < Polar-only: True → **verified** (by the claim card's criterion).
 
 ## Validation loss curves (true mean)
 
 | Run | 500 | 1000 | 1500 | 2000 | 2500 | 3000 |
 |---|---|---|---|---|---|---|
 | pre_s0 | 4.2650 | 3.6373 | 3.4127 | 3.2697 | 3.1767 | 3.1480 |
+| pre_s1 | 4.2708 | 3.6315 | 3.4102 | 3.2678 | 3.1749 | 3.1463 |
 | post_s0 | 4.8774 | 3.8465 | 3.5355 | 3.3969 | 3.3292 | 3.3131 |
+| post_s1 | 4.8808 | 3.8552 | 3.5390 | 3.3983 | 3.3305 | 3.3142 |
 | flat_s0 | 5.0094 | 4.1560 | 3.7762 | 3.5801 | 3.4813 | 3.4504 |
+| flat_s1 | 5.0435 | 4.1457 | 3.7707 | 3.5740 | 3.4760 | 3.4451 |
 
 ## Compute
 
 | Run | GPU hours (train steps) | median tokens/s | param dtype |
 |---|---|---|---|
 | pre_s0 | 2.30 | 143954 | bf16 |
+| pre_s1 | 2.28 | 145502 | bf16 |
 | post_s0 | 2.25 | 148730 | bf16 |
+| post_s1 | 2.35 | 140677 | bf16 |
 | flat_s0 | 2.32 | 143293 | bf16 |
+| flat_s1 | 2.28 | 145394 | bf16 |

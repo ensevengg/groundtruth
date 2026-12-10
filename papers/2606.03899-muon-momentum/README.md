@@ -11,7 +11,7 @@ short_description: Muon pre- vs post-polar momentum, LLaMA-350M on C4, H100
 
 # Reproduction: Denoise First, Orthogonalize Later (arXiv [2606.03899](https://arxiv.org/abs/2606.03899)), Table 6
 
-**Verdict: `verified`.** We trained LLaMA-350M on C4 for 3000 steps on a Modal H100 with each of the paper's three Muon pipelines. Standard Muon (momentum first, then orthogonalize) wins clearly: its validation loss is **0.165 lower than Post-polar** (paper: 0.187) and **0.302 lower than Polar-only** (paper: 0.271). Both gaps are far beyond the claim card's falsification margin of ~0.05, and the ordering Pre < Post < Polar-only holds at every eval from step 500 to 3000. Our absolute losses are 0.16–0.21 higher than the paper's. About 0.12 of that is explained by how GaLore's eval loop averages (see below); the gaps, which are the claim, reproduce.
+**Verdict: `verified`.** We trained LLaMA-350M on C4 for 3000 steps on a Modal H100 with each of the paper's three Muon pipelines. Standard Muon (momentum first, then orthogonalize) wins clearly: averaged over two seeds, its validation loss is **0.167 lower than Post-polar** (paper: 0.187) and **0.301 lower than Polar-only** (paper: 0.271). Both gaps are far beyond the claim card's falsification margin of ~0.05, and the ordering Pre < Post < Polar-only holds at every eval from step 500 to 3000 in both seeds. The two seeds' final losses differ by at most 0.005 per pipeline. Our absolute losses are 0.16–0.21 higher than the paper's. About 0.12 of that is explained by how GaLore's eval loop averages (see below); the gaps, which are the claim, reproduce.
 
 ![validation loss curves](results/val_loss_curves.png)
 
@@ -35,33 +35,33 @@ The three pipelines (all use the polar factor O(X) = UVᵀ via 5 Newton–Schulz
 
 The paper's argument: averaging suppresses gradient noise and widens the gap between signal and noise singular values. Orthogonalizing sets every singular value to 1 and erases that gap, so the averaging has to happen first.
 
-## Results (step 3000, seed 0)
+## Results (step 3000, mean ± std over seeds 0 and 1)
 
-| Pipeline | Muon LR | β | Paper (3 seeds) | **Ours: true val loss** | Ours: GaLore eval formula | Ours − paper |
+| Pipeline | Muon LR | β | Paper (3 seeds) | **Ours: true val loss (2 seeds)** | Ours: GaLore eval formula | Ours − paper |
 |---|---|---|---|---|---|---|
-| Pre-polar (standard Muon) | 0.020 | 0.95 | 2.9696 ± 0.0002 | **3.1480** | 3.0307 | +0.178 |
-| Post-polar | 0.020 | 0.95 | 3.1568 ± 0.0058 | **3.3131** | 3.1895 | +0.156 |
-| Polar-only | 0.035 | – | 3.2402 ± 0.0076 | **3.4504** | 3.3217 | +0.210 |
+| Pre-polar (standard Muon) | 0.020 | 0.95 | 2.9696 ± 0.0002 | **3.1472 ± 0.0012** | 3.0298 | +0.178 |
+| Post-polar | 0.020 | 0.95 | 3.1568 ± 0.0058 | **3.3137 ± 0.0008** | 3.1901 | +0.157 |
+| Polar-only | 0.035 | – | 3.2402 ± 0.0076 | **3.4477 ± 0.0038** | 3.3191 | +0.208 |
 
 | Gap (the claim) | Paper | Ours (true) | Ours (GaLore formula) | Falsified if |
 |---|---|---|---|---|
-| Post-polar − Pre-polar | +0.187 | **+0.165** | +0.159 | ≤ ~0.05 |
-| Polar-only − Pre-polar | +0.271 | **+0.302** | +0.291 | ≈ 0 |
+| Post-polar − Pre-polar | +0.187 | **+0.167** | +0.160 | ≤ ~0.05 |
+| Polar-only − Pre-polar | +0.271 | **+0.301** | +0.289 | ≈ 0 |
 
-Validation loss (true token mean) over training:
+Validation loss (true token mean, average of the two seeds) over training:
 
 | Run | 500 | 1000 | 1500 | 2000 | 2500 | 3000 |
 |---|---|---|---|---|---|---|
-| Pre-polar | 4.265 | 3.637 | 3.413 | 3.270 | 3.177 | **3.148** |
-| Post-polar | 4.877 | 3.846 | 3.536 | 3.397 | 3.329 | **3.313** |
-| Polar-only | 5.009 | 4.156 | 3.776 | 3.580 | 3.481 | **3.450** |
+| Pre-polar | 4.268 | 3.634 | 3.411 | 3.269 | 3.176 | **3.147** |
+| Post-polar | 4.879 | 3.851 | 3.537 | 3.398 | 3.330 | **3.314** |
+| Polar-only | 5.026 | 4.151 | 3.773 | 3.577 | 3.479 | **3.448** |
 
-The Post-polar gap shrinks from 0.61 at step 500 to 0.12 at step 1500, then widens again to 0.165 as the cosine schedule decays the learning rate. Polar-only stays about 0.3 behind from step 1500 on. Full numbers: [`results/summary.md`](results/summary.md), [`results/claim_results.json`](results/claim_results.json).
+The Post-polar gap shrinks from 0.61 at step 500 to 0.13 at step 1500, then widens again to 0.167 as the cosine schedule decays the learning rate. Polar-only stays about 0.3 behind from step 1500 on. Per-seed curves and full numbers: [`results/summary.md`](results/summary.md), [`results/claim_results.json`](results/claim_results.json).
 
 ## Why our absolute losses are higher than the paper's
 
-1. **GaLore's eval loop under-reports the loss (≈0.12 here).** The paper's LLaMA setup (Table 2: 24 layers, width 1024, MLP 2736, "document-level truncation and right-padding", "~10M C4 validation tokens") is exactly GaLore's `torchrun_main.py` and `configs/llama_350m.json`. GaLore's `evaluate_model` starts `total_batches = 1` and adds one per batch, then divides the summed batch losses by it, so it reports Σ/(n+1). With 8 GPUs each reading its own validation shard, each rank does only about 26 batches of 128 documents before its 10M-token counter trips, so the reported loss is about 26/27 of the real mean. We log that formula too (`val_loss_galore`). It moves our numbers from 3.148 / 3.313 / 3.450 to 3.031 / 3.190 / 3.322, which closes about two-thirds of the gap to the paper. **This is a hypothesis**: the authors did not release their LLaMA code, so we can't confirm they used GaLore's eval loop. If they did, their true losses are about 3.08 / 3.28 / 3.37.
-2. **The rest (~0.04–0.09)** is in the range expected from things we could not match exactly: a different random sample and order of C4 documents (GaLore streams with a seeded buffer shuffle we can't recreate), a single seed, one GPU instead of 8, and unknown details such as their exact tokenizer ("32k LLaMA-family"; GaLore uses `t5-base`).
+1. **GaLore's eval loop under-reports the loss (≈0.12 here).** The paper's LLaMA setup (Table 2: 24 layers, width 1024, MLP 2736, "document-level truncation and right-padding", "~10M C4 validation tokens") is exactly GaLore's `torchrun_main.py` and `configs/llama_350m.json`. GaLore's `evaluate_model` starts `total_batches = 1` and adds one per batch, then divides the summed batch losses by it, so it reports Σ/(n+1). With 8 GPUs each reading its own validation shard, each rank does only about 26 batches of 128 documents before its 10M-token counter trips, so the reported loss is about 26/27 of the real mean. We log that formula too (`val_loss_galore`). It moves our two-seed means from 3.147 / 3.314 / 3.448 to 3.030 / 3.190 / 3.319, which closes about two-thirds of the gap to the paper. **This is a hypothesis**: the authors did not release their LLaMA code, so we can't confirm they used GaLore's eval loop. If they did, their true losses are about 3.08 / 3.28 / 3.37.
+2. **The rest (~0.04–0.09)** is in the range expected from things we could not match exactly: a different random sample and order of C4 documents (GaLore streams with a seeded buffer shuffle we can't recreate), one GPU instead of 8, and unknown details such as their exact tokenizer ("32k LLaMA-family"; GaLore uses `t5-base`).
 
 Since every pipeline went through the identical setup, these shift all three losses together and leave the gaps, which are the claim, intact.
 
@@ -82,9 +82,9 @@ Since every pipeline went through the identical setup, these shift all three los
 
 ## Deviations, stated honestly
 
-- **One seed instead of three, and no LR/β sweep.** We used the paper's tuned configurations from Table 6. The budget ($100 Modal credit for five papers) didn't allow 54 sweep runs, and the claimed gaps (0.19 and 0.27) are more than 30× the paper's seed std (0.0002–0.0076). Our gaps of 0.165 and 0.302 make a seed flipping the verdict very unlikely, but a single seed is still a single seed.
+- **Two seeds instead of three, and no LR/β sweep.** We used the paper's tuned configurations from Table 6. The budget ($100 Modal credit for five papers) didn't allow 54 sweep runs, and the claimed gaps (0.19 and 0.27) are more than 30× the paper's seed std (0.0002–0.0076). Our seed std is 0.0008–0.0038 and our gaps are 0.167 and 0.301, so the verdict doesn't hinge on seed noise. The seed changes only the initialization; both seeds see the same data order.
 - **Different data sample and order**, see above.
-- **Runs were interrupted once and resumed.** All three were stopped at about step 1400 when the local Modal client died, and resumed from their step-1250 checkpoints (model + both optimizer states; the data order is deterministic). A resume test on the laptop matched an uninterrupted run to ~1e-5. The repeated steps are in `log.jsonl`; `summarize.py` keeps the last record per step.
+- **The seed-0 runs were interrupted once and resumed.** All three were stopped at about step 1400 when the local Modal client died, and resumed from their step-1250 checkpoints (model + both optimizer states; the data order is deterministic). A resume test on the laptop matched an uninterrupted run to ~1e-5. The repeated steps are in `log.jsonl`; `summarize.py` keeps the last record per step.
 - **Not covered:** the NanoGPT results, the spectral-gap probes and the theory. They aren't part of the claim card.
 
 ## What's in this Space
@@ -113,8 +113,9 @@ uv run --group cloud modal deploy modal_app.py
 uv run --group cloud python spawn.py pre_s0  "--pipeline pre  --lr-muon 0.020 --beta 0.95 --seed 0"
 uv run --group cloud python spawn.py post_s0 "--pipeline post --lr-muon 0.020 --beta 0.95 --seed 0"
 uv run --group cloud python spawn.py flat_s0 "--pipeline flat --lr-muon 0.035 --seed 0"
+# seed 1: the same three commands with _s1 and --seed 1
 uv run --group cloud modal run modal_app.py --task fetch             # pull logs into results/modal/
 uv run python summarize.py && uv run --with matplotlib python plot.py
 ```
 
-Each run takes about 2.3 H100-hours (≈145K tokens/s). The three runs, including the steps repeated after the interruption, cost about $30 of Modal credit.
+Each run takes about 2.3 H100-hours (≈145K tokens/s). The six runs (3 pipelines × 2 seeds), including the steps repeated after the seed-0 interruption, cost about $60 of Modal credit.
