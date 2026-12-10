@@ -1,0 +1,112 @@
+$ /usr/local/bin/python diag_dense.py --out /tmp/out
+--- stdout ---
+[prefill N=16384]  causal FLOPs 2.20 T
+  fa3 causal (eager)                               3.108 ms
+  fa3 causal (torch.compile)                       3.113 ms
+  fa3 NON-causal                                   6.173 ms
+  sdpa flash causal enable_gqa                     6.395 ms
+  sdpa flash causal repeat_kv                      7.317 ms
+  sdpa cudnn causal enable_gqa                     3.667 ms
+  sdpa cudnn causal repeat_kv                      3.920 ms
+  sdpa efficient causal enable_gqa             ERROR RuntimeError: No available kernel. Aborting execution.
+  sdpa efficient causal repeat_kv                 12.618 ms
+  sdpa default causal enable_gqa                   3.740 ms
+  da stage0 summarize                              0.013 ms
+  da stage1 score_blocks                           1.377 ms
+  da stage2 s=0.75                                 7.496 ms
+  da stage2 s=0.9375                               2.385 ms
+[decode N=16384 B=24]  KV bytes 0.403 GB
+  fa3 decode (flash_attn_func)                     0.188 ms
+  fa3 flash_attn_with_kvcache                      0.154 ms
+  sdpa flash enable_gqa                            0.152 ms
+  sdpa cudnn enable_gqa                            0.155 ms
+  sdpa efficient enable_gqa                    ERROR RuntimeError: No available kernel. Aborting execution.
+  da stage1 score_blocks (decode)                  0.032 ms
+  da stage2 s=0.75 (decode)                        0.111 ms
+  da stage2 s=0.9375 (decode)                      0.045 ms
+[prefill N=98304]  causal FLOPs 79.16 T
+  fa3 causal (eager)                             128.720 ms
+  fa3 causal (torch.compile)                     131.483 ms
+  fa3 NON-causal                                 229.987 ms
+  sdpa flash causal enable_gqa                   245.797 ms
+  sdpa flash causal repeat_kv                    243.812 ms
+  sdpa cudnn causal enable_gqa                   131.511 ms
+  sdpa cudnn causal repeat_kv                    134.653 ms
+  sdpa efficient causal enable_gqa             ERROR RuntimeError: No available kernel. Aborting execution.
+  sdpa efficient causal repeat_kv                454.358 ms
+  sdpa default causal enable_gqa                 133.611 ms
+  da stage0 summarize                              0.032 ms
+  da stage1 score_blocks                       ERROR AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https:/
+
+--- stderr ---
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1071.86it/s]
+/root/repro/diag_dense.py:42: UserWarning: Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:960.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: For dense input, both fused kernels require query, key and value to have the same num_heads. Query.sizes(): [1, 32, 16384, 128], Key sizes(): [1, 2, 16384, 128], Value sizes(): [1, 2, 16384, 128] instead. To broadcast dense inputs, try using unsqueeze and expand_to before passing them into the kernel. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:418.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:962.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:964.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:680.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:960.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: For dense input, both fused kernels require query, key and value to have the same num_heads. Query.sizes(): [24, 32, 1, 128], Key sizes(): [24, 2, 16384, 128], Value sizes(): [24, 2, 16384, 128] instead. To broadcast dense inputs, try using unsqueeze and expand_to before passing them into the kernel. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:418.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:962.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:964.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:680.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:960.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: For dense input, both fused kernels require query, key and value to have the same num_heads. Query.sizes(): [1, 32, 98304, 128], Key sizes(): [1, 2, 98304, 128], Value sizes(): [1, 2, 98304, 128] instead. To broadcast dense inputs, try using unsqueeze and expand_to before passing them into the kernel. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:418.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:962.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:964.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+/root/repro/diag_dense.py:42: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:680.)
+  return F.scaled_dot_product_attention(q, k, v, is_causal=causal, enable_gqa=True)
+Traceback (most recent call last):
+  File "/root/repro/diag_dense.py", line 150, in <module>
+    main()
+  File "/root/repro/diag_dense.py", line 141, in main
+    prefill_diag(N, sps, out)
+  File "/root/repro/diag_dense.py", line 85, in prefill_diag
+    try_time(rows, "da stage1 score_blocks", lambda: (lambda: prefill.score_blocks(q, summ, C, estimate_diag=True)))
+  File "/root/repro/diag_dense.py", line 57, in try_time
+    torch.cuda.empty_cache()
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/memory.py", line 280, in empty_cache
+    torch._C._cuda_emptyCache()
+torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Exception ignored in atexit callback: <function shutdown_compile_workers at 0x2b4863ea34c0>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/torch/_inductor/async_compile.py", line 151, in shutdown_compile_workers
+    pool.shutdown()
+  File "/usr/local/lib/python3.12/site-packages/torch/_inductor/compile_worker/subproc_pool.py", line 342, in shutdown
+    self.process.wait(300)
+  File "/usr/local/lib/python3.12/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/subprocess.py", line 2038, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['/usr/local/bin/python', '/usr/local/lib/python3.12/site-packages/torch/_inductor/compile_worker/__main__.py', '--pickler=torch._inductor.compile_worker.subproc_pool.SubprocPickler', '--kind=fork', '--workers=17', '--parent=29', '--read-fd=48', '--write-fd=51', '--torch-key=mBg2yn/W2LD0ygGKPd012+1gcjgi1o+aRhzAvgH6MVo=']' timed out after 300 seconds
+
+--- exit 1 after 590.4s ---

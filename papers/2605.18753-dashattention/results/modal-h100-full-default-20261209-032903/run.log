@@ -1,0 +1,264 @@
+$ /usr/local/bin/python bench.py --ns 16384 --out /tmp/out/N16384
+--- stdout ---
+{"gpu": "NVIDIA H100 80GB HBM3", "capability": [9, 0], "torch": "2.10.0+cu130", "triton": "3.6.0", "cuda": "13.0", "python": "3.12.1", "dense_backend": "fa3", "args": {"mode": "both", "ns": "16384", "sparsities": "0.75,0.875,0.9375", "backends": ["da_full", "da_stage2", "infllmv2", "nsa"], "hq": 32, "hkv": 2, "d": 128, "chunk": 64, "decode_batch": 24, "repeats": 5, "warmup": 25, "rep": 100, "seed": 0, "no_compile": false, "retune": false, "out": "/tmp/out/N16384"}, "started": "2026-12-08T21:29:45+0000", "infllm_v2": "/usr/local/lib/python3.12/site-packages/infllm_v2/__init__.py"}
+[prefill N=16384 B=1]
+  fa3                                    3.074 ms
+  s=0.75 da_stage2                       7.498 ms  (0.41x)
+  s=0.75 da_full                         9.009 ms  (0.34x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=64): AttributeError
+  s=0.75 infllmv2 (k=64)                 9.878 ms  (0.31x)
+  s=0.75 nsa (k=64)                     11.143 ms  (0.28x)
+  s=0.875 da_stage2                      4.182 ms  (0.74x)
+  s=0.875 da_full                        5.696 ms  (0.54x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=32): AttributeError
+  s=0.875 infllmv2 (k=32)                6.276 ms  (0.49x)
+  s=0.875 nsa (k=32)                     7.276 ms  (0.42x)
+  s=0.9375 da_stage2                     2.383 ms  (1.29x)
+  s=0.9375 da_full                       3.898 ms  (0.79x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=16): AttributeError
+  s=0.9375 infllmv2 (k=16)               4.465 ms  (0.69x)
+  s=0.9375 nsa (k=16)                    5.276 ms  (0.58x)
+[decode N=16384 B=24]
+  fa3                                    0.186 ms
+  s=0.75 da_stage2                       0.105 ms  (1.77x)
+  s=0.75 da_full                         0.133 ms  (1.40x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=64): AttributeError
+  s=0.75 infllmv2 (k=64)                 0.645 ms  (0.29x)
+  s=0.75 nsa (k=64)                      0.632 ms  (0.29x)
+  s=0.875 da_stage2                      0.073 ms  (2.56x)
+  s=0.875 da_full                        0.110 ms  (1.69x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=32): AttributeError
+  s=0.875 infllmv2 (k=32)                0.643 ms  (0.29x)
+  s=0.875 nsa (k=32)                     0.679 ms  (0.27x)
+  s=0.9375 da_stage2                     0.059 ms  (3.15x)
+  s=0.9375 da_full                       0.102 ms  (1.82x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=16): AttributeError
+  s=0.9375 infllmv2 (k=16)               0.640 ms  (0.29x)
+  s=0.9375 nsa (k=16)                    0.751 ms  (0.25x)
+wrote /tmp/out/N16384/results.json
+
+--- stderr ---
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 875.25it/s]
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.varlen_fwd_stage1.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break from `Tensor.item()`, consider setting:
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] or:
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] to include these operations in the captured graph.
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break: from user code at:
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/root/repro/baselines.py", line 107, in torch_dynamo_resume_in_run_at_104
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     bs = max_pooling_1d_varlen(score.contiguous(), cu, cu_c, cache0, N, n_win,
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/usr/local/lib/python3.12/site-packages/infllm_v2/max_pooling_1d.py", line 101, in max_pooling_1d_varlen
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     assert cu_seqlens_q[-1].item() == total_q, f"total_q mismatch: {cu_seqlens_q[-1].item()} vs {total_q}"
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:30:17.523000 29 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.max_pooling_1d_varlen.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+
+--- exit 0 after 374.6s ---
+$ /usr/local/bin/python bench.py --ns 32768 --out /tmp/out/N32768
+--- stdout ---
+{"gpu": "NVIDIA H100 80GB HBM3", "capability": [9, 0], "torch": "2.10.0+cu130", "triton": "3.6.0", "cuda": "13.0", "python": "3.12.1", "dense_backend": "fa3", "args": {"mode": "both", "ns": "32768", "sparsities": "0.75,0.875,0.9375", "backends": ["da_full", "da_stage2", "infllmv2", "nsa"], "hq": 32, "hkv": 2, "d": 128, "chunk": 64, "decode_batch": 24, "repeats": 5, "warmup": 25, "rep": 100, "seed": 0, "no_compile": false, "retune": false, "out": "/tmp/out/N32768"}, "started": "2026-12-08T21:35:58+0000", "infllm_v2": "/usr/local/lib/python3.12/site-packages/infllm_v2/__init__.py"}
+[prefill N=32768 B=1]
+  fa3                                   12.334 ms
+  s=0.75 da_stage2                      30.659 ms  (0.40x)
+  s=0.75 da_full                        36.453 ms  (0.34x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=128): AttributeError
+  s=0.75 infllmv2 (k=128)               37.405 ms  (0.33x)
+  s=0.75 nsa (k=128)                    39.558 ms  (0.31x)
+  s=0.875 da_stage2                     16.862 ms  (0.73x)
+  s=0.875 da_full                       22.664 ms  (0.54x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=64): AttributeError
+  s=0.875 infllmv2 (k=64)               23.898 ms  (0.52x)
+  s=0.875 nsa (k=64)                    25.352 ms  (0.49x)
+  s=0.9375 da_stage2                     9.111 ms  (1.35x)
+  s=0.9375 da_full                      15.009 ms  (0.82x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=32): AttributeError
+  s=0.9375 infllmv2 (k=32)              15.574 ms  (0.79x)
+  s=0.9375 nsa (k=32)                   16.086 ms  (0.77x)
+[decode N=32768 B=24]
+  fa3                                    0.356 ms
+  s=0.75 da_stage2                       0.185 ms  (1.93x)
+  s=0.75 da_full                         0.235 ms  (1.52x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=128): AttributeError
+  s=0.75 infllmv2 (k=128)                0.734 ms  (0.49x)
+  s=0.75 nsa (k=128)                     0.631 ms  (0.56x)
+  s=0.875 da_stage2                      0.115 ms  (3.10x)
+  s=0.875 da_full                        0.171 ms  (2.09x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=64): AttributeError
+  s=0.875 infllmv2 (k=64)                0.657 ms  (0.54x)
+  s=0.875 nsa (k=64)                     0.678 ms  (0.53x)
+  s=0.9375 da_stage2                     0.076 ms  (4.71x)
+  s=0.9375 da_full                       0.125 ms  (2.84x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=32): AttributeError
+  s=0.9375 infllmv2 (k=32)               0.655 ms  (0.54x)
+  s=0.9375 nsa (k=32)                    1.204 ms  (0.30x)
+wrote /tmp/out/N32768/results.json
+
+--- stderr ---
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1050.91it/s]
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.varlen_fwd_stage1.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break from `Tensor.item()`, consider setting:
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] or:
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] to include these operations in the captured graph.
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break: from user code at:
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/root/repro/baselines.py", line 107, in torch_dynamo_resume_in_run_at_104
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     bs = max_pooling_1d_varlen(score.contiguous(), cu, cu_c, cache0, N, n_win,
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/usr/local/lib/python3.12/site-packages/infllm_v2/max_pooling_1d.py", line 101, in max_pooling_1d_varlen
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     assert cu_seqlens_q[-1].item() == total_q, f"total_q mismatch: {cu_seqlens_q[-1].item()} vs {total_q}"
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:36:35.562000 573 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.max_pooling_1d_varlen.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+
+--- exit 0 after 572.4s ---
+$ /usr/local/bin/python bench.py --ns 65536 --out /tmp/out/N65536
+--- stdout ---
+{"gpu": "NVIDIA H100 80GB HBM3", "capability": [9, 0], "torch": "2.10.0+cu130", "triton": "3.6.0", "cuda": "13.0", "python": "3.12.1", "dense_backend": "fa3", "args": {"mode": "both", "ns": "65536", "sparsities": "0.75,0.875,0.9375", "backends": ["da_full", "da_stage2", "infllmv2", "nsa"], "hq": 32, "hkv": 2, "d": 128, "chunk": 64, "decode_batch": 24, "repeats": 5, "warmup": 25, "rep": 100, "seed": 0, "no_compile": false, "retune": false, "out": "/tmp/out/N65536"}, "started": "2026-12-08T21:45:31+0000", "infllm_v2": "/usr/local/lib/python3.12/site-packages/infllm_v2/__init__.py"}
+[prefill N=65536 B=1]
+  fa3                                   49.547 ms
+  s=0.75 da_stage2                     124.665 ms  (0.40x)
+  s=0.75 da_full                       147.183 ms  (0.34x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=256): AttributeError
+  s=0.75 infllmv2 (k=256)              150.564 ms  (0.33x)
+  s=0.75 nsa (k=256)                   164.767 ms  (0.30x)
+  s=0.875 da_stage2                     67.798 ms  (0.73x)
+  s=0.875 da_full                       90.403 ms  (0.55x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=128): AttributeError
+  s=0.875 infllmv2 (k=128)              90.435 ms  (0.55x)
+  s=0.875 nsa (k=128)                   95.855 ms  (0.52x)
+  s=0.9375 da_stage2                    36.491 ms  (1.36x)
+  s=0.9375 da_full                      58.920 ms  (0.84x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=64): AttributeError
+  s=0.9375 infllmv2 (k=64)              59.577 ms  (0.83x)
+  s=0.9375 nsa (k=64)                   60.426 ms  (0.82x)
+[decode N=65536 B=24]
+  fa3                                    0.701 ms
+  s=0.75 da_stage2                       0.358 ms  (1.96x)
+  s=0.75 da_full                         0.447 ms  (1.57x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=256): AttributeError
+  s=0.75 infllmv2 (k=256)                1.011 ms  (0.69x)
+  s=0.75 nsa (k=256)                     0.795 ms  (0.88x)
+  s=0.875 da_stage2                      0.202 ms  (3.46x)
+  s=0.875 da_full                        0.291 ms  (2.41x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=128): AttributeError
+  s=0.875 infllmv2 (k=128)               0.804 ms  (0.87x)
+  s=0.875 nsa (k=128)                    0.757 ms  (0.93x)
+  s=0.9375 da_stage2                     0.123 ms  (5.69x)
+  s=0.9375 da_full                       0.215 ms  (3.26x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=64): AttributeError
+  s=0.9375 infllmv2 (k=64)               0.751 ms  (0.93x)
+  s=0.9375 nsa (k=64)                    0.800 ms  (0.88x)
+wrote /tmp/out/N65536/results.json
+
+--- stderr ---
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 792.93it/s]
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.varlen_fwd_stage1.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break from `Tensor.item()`, consider setting:
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] or:
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] to include these operations in the captured graph.
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break: from user code at:
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/root/repro/baselines.py", line 107, in torch_dynamo_resume_in_run_at_104
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     bs = max_pooling_1d_varlen(score.contiguous(), cu, cu_c, cache0, N, n_win,
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/usr/local/lib/python3.12/site-packages/infllm_v2/max_pooling_1d.py", line 101, in max_pooling_1d_varlen
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     assert cu_seqlens_q[-1].item() == total_q, f"total_q mismatch: {cu_seqlens_q[-1].item()} vs {total_q}"
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:46:39.670000 986 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.max_pooling_1d_varlen.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+
+--- exit 0 after 365.4s ---
+$ /usr/local/bin/python bench.py --ns 98304 --out /tmp/out/N98304
+--- stdout ---
+{"gpu": "NVIDIA H100 80GB HBM3", "capability": [9, 0], "torch": "2.10.0+cu130", "triton": "3.6.0", "cuda": "13.0", "python": "3.12.1", "dense_backend": "fa3", "args": {"mode": "both", "ns": "98304", "sparsities": "0.75,0.875,0.9375", "backends": ["da_full", "da_stage2", "infllmv2", "nsa"], "hq": 32, "hkv": 2, "d": 128, "chunk": 64, "decode_batch": 24, "repeats": 5, "warmup": 25, "rep": 100, "seed": 0, "no_compile": false, "retune": false, "out": "/tmp/out/N98304"}, "started": "2026-12-08T21:51:36+0000", "infllm_v2": "/usr/local/lib/python3.12/site-packages/infllm_v2/__init__.py"}
+[prefill N=98304 B=1]
+  fa3                                  116.187 ms
+  s=0.75 da_stage2                     286.957 ms  (0.40x)
+  s=0.75 da_full                       336.765 ms  (0.35x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=384): AttributeError
+  s=0.75 infllmv2 (k=384)              340.116 ms  (0.34x)
+  s=0.75 nsa (k=384)                   403.908 ms  (0.29x)
+  s=0.875 da_stage2                    155.544 ms  (0.75x)
+  s=0.875 da_full                      205.949 ms  (0.56x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=192): AttributeError
+  s=0.875 infllmv2 (k=192)             208.842 ms  (0.56x)
+  s=0.875 nsa (k=192)                  240.477 ms  (0.48x)
+  s=0.9375 da_stage2                    82.816 ms  (1.40x)
+  s=0.9375 da_full                     133.100 ms  (0.87x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=96): AttributeError
+  s=0.9375 infllmv2 (k=96)             131.298 ms  (0.88x)
+  s=0.9375 nsa (k=96)                  143.718 ms  (0.81x)
+[decode N=98304 B=24]
+  fa3                                    1.041 ms
+  s=0.75 da_stage2                       0.512 ms  (2.03x)
+  s=0.75 da_full                         0.643 ms  (1.62x)
+  [compile fallback -> eager] s=0.75 infllmv2 (k=384): AttributeError
+  s=0.75 infllmv2 (k=384)                1.265 ms  (0.82x)
+  s=0.75 nsa (k=384)                     1.014 ms  (1.03x)
+  s=0.875 da_stage2                      0.286 ms  (3.63x)
+  s=0.875 da_full                        0.415 ms  (2.51x)
+  [compile fallback -> eager] s=0.875 infllmv2 (k=192): AttributeError
+  s=0.875 infllmv2 (k=192)               0.972 ms  (1.07x)
+  s=0.875 nsa (k=192)                    0.910 ms  (1.14x)
+  s=0.9375 da_stage2                     0.170 ms  (6.14x)
+  s=0.9375 da_full                       0.302 ms  (3.44x)
+  [compile fallback -> eager] s=0.9375 infllmv2 (k=96): AttributeError
+  s=0.9375 infllmv2 (k=96)               0.868 ms  (1.20x)
+  s=0.9375 nsa (k=96)                    0.785 ms  (1.33x)
+wrote /tmp/out/N98304/results.json
+
+--- stderr ---
+
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1008.00it/s]
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.varlen_fwd_stage1.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break from `Tensor.item()`, consider setting:
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     torch._dynamo.config.capture_scalar_outputs = True
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] or:
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     env TORCHDYNAMO_CAPTURE_SCALAR_OUTPUTS=1
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] to include these operations in the captured graph.
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] Graph break: from user code at:
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/root/repro/baselines.py", line 107, in torch_dynamo_resume_in_run_at_104
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     bs = max_pooling_1d_varlen(score.contiguous(), cu, cu_c, cache0, N, n_win,
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]   File "/usr/local/lib/python3.12/site-packages/infllm_v2/max_pooling_1d.py", line 101, in max_pooling_1d_varlen
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0]     assert cu_seqlens_q[-1].item() == total_q, f"total_q mismatch: {cu_seqlens_q[-1].item()} vs {total_q}"
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+W1208 21:53:31.498000 1392 site-packages/torch/_dynamo/variables/tensor.py:1079] [6/0] 
+/usr/local/lib/python3.12/site-packages/torch/_dynamo/variables/functions.py:1946: UserWarning: Dynamo does not know how to trace the builtin `infllm_v2.C.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1.max_pooling_1d_varlen.` This function is either a Python builtin (e.g. _warnings.warn) or a third-party C/C++ Python extension (perhaps created with pybind).
+If it is a Python builtin, please file an issue on GitHub so the PyTorch team can add support for it and see the next case for a workaround.
+If it is a third-party C/C++ Python extension, please either wrap it into a PyTorch-understood custom operator (see https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html for more details) or, if it is traceable, use `torch.compiler.allow_in_graph`.
+  torch._dynamo.utils.warn_once(explanation + "\n" + "\n".join(hints))
+
+--- exit 0 after 447.1s ---

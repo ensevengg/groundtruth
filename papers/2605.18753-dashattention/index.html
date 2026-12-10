@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DashAttention Reproduction</title>
+<style>
+  :root { --bg:#fbfbfa; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --card:#ffffff;
+          --bad:#b42318; --badbg:#fdecea; --ok:#1a7f37; --okbg:#e6f4ea; --accent:#3b5bdb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141416; --fg:#ececee; --muted:#a0a3a8; --line:#2c2c30; --card:#1c1c1f;
+            --bad:#ff7b72; --badbg:#2d1513; --ok:#56d364; --okbg:#12261a; --accent:#8ea6ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:1.6rem; line-height:1.25; margin:0 0 6px; }
+  h2 { font-size:1.15rem; margin:36px 0 10px; }
+  h3 { font-size:1rem; margin:22px 0 8px; color:var(--muted); }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  a { color:var(--accent); }
+  .verdict { display:flex; gap:14px; align-items:flex-start; background:var(--badbg); border-radius:10px; padding:16px 18px; }
+  .badge { font-weight:700; color:var(--bad); border:1.5px solid var(--bad); border-radius:999px; padding:2px 12px; white-space:nowrap; }
+  .holds { background:var(--okbg); border-radius:10px; padding:12px 18px; margin-top:12px; }
+  .holds b.k { color:var(--ok); }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { color:var(--muted); font-weight:600; font-size:.82rem; }
+  tr:last-child td { border-bottom:0; }
+  tr.hl td { font-weight:700; }
+  .paper { color:var(--muted); font-weight:400; }
+  .lt { color:var(--bad); } .gt { color:var(--ok); }
+  ul, ol { padding-left:20px; } li { margin:6px 0; }
+  code { font-size:.88em; background:var(--line); padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:.85rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DashAttention: Table 5 kernel speedups</h1>
+  <p class="sub">Reproduction of arXiv <a href="https://arxiv.org/abs/2605.18753">2605.18753</a> (NeurIPS 2026) on a Modal H100. Claim: DashAttention's attention kernel beats FlashAttention-3 at every context length and sparsity, in prefill (1.34–3.09×) and decode (1.54–3.36×), and also beats InfLLMv2 and NSA.</p>
+
+  <div class="verdict">
+    <span class="badge">falsified</span>
+    <div>At 75% sparsity, DashAttention prefill is <b>0.32–0.40× FA3</b>, meaning 2.5–3× <i>slower</i>, where the paper reports 1.34–1.63× faster. It is also within 10% of InfLLMv2. Both meet the claim card's falsification test, in each of 3 full runs.</div>
+  </div>
+  <div class="holds"><b class="k">Decode holds:</b> DashAttention decode is <b>1.37–3.44× faster</b> than FA3 (paper: 1.54–3.36×), and it beats InfLLMv2 in all 12 cells.</div>
+
+  <h2>Prefill (batch 1): time and speedup over FA3</h2>
+  <p class="sub">Grey is the paper's speedup for the same cell. Run 1, median of 5 <code>do_bench</code> calls, all kernels under <code>torch.compile</code>.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>75% sparsity</th><th>16K</th><th>32K</th><th>64K</th><th>96K</th></tr></thead>
+    <tbody>
+      <tr><td>FlashAttention-3 (dense)</td><td>3.0 ms</td><td>12.0 ms</td><td>47.9 ms</td><td>117.7 ms</td></tr>
+      <tr class="hl"><td>DashAttention (all stages)</td><td>9.1 ms <span class="lt">0.33×</span> <span class="paper">1.34×</span></td><td>36.9 ms <span class="lt">0.32×</span> <span class="paper">1.39×</span></td><td>149.1 ms <span class="lt">0.32×</span> <span class="paper">1.55×</span></td><td>340.6 ms <span class="lt">0.35×</span> <span class="paper">1.63×</span></td></tr>
+      <tr><td>DashAttention, Stage 2 only</td><td>7.6 ms <span class="lt">0.40×</span></td><td>31.1 ms <span class="lt">0.39×</span></td><td>126.5 ms <span class="lt">0.38×</span></td><td>290.0 ms <span class="lt">0.41×</span></td></tr>
+      <tr><td>InfLLMv2</td><td>9.9 ms <span class="lt">0.30×</span> <span class="paper">0.96×</span></td><td>37.6 ms <span class="lt">0.32×</span> <span class="paper">1.04×</span></td><td>152.1 ms <span class="lt">0.32×</span> <span class="paper">1.01×</span></td><td>341.8 ms <span class="lt">0.34×</span> <span class="paper">1.04×</span></td></tr>
+      <tr><td>NSA</td><td>10.8 ms <span class="lt">0.28×</span> <span class="paper">0.71×</span></td><td>39.5 ms <span class="lt">0.30×</span> <span class="paper">0.76×</span></td><td>162.7 ms <span class="lt">0.29×</span> <span class="paper">0.82×</span></td><td>403.2 ms <span class="lt">0.29×</span> <span class="paper">0.82×</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>&nbsp;</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>93.75% sparsity</th><th>16K</th><th>32K</th><th>64K</th><th>96K</th></tr></thead>
+    <tbody>
+      <tr><td>FlashAttention-3 (dense)</td><td>3.0 ms</td><td>12.0 ms</td><td>47.9 ms</td><td>117.7 ms</td></tr>
+      <tr class="hl"><td>DashAttention (all stages)</td><td>3.9 ms <span class="lt">0.77×</span> <span class="paper">2.87×</span></td><td>15.1 ms <span class="lt">0.79×</span> <span class="paper">2.94×</span></td><td>59.4 ms <span class="lt">0.81×</span> <span class="paper">3.02×</span></td><td>134.0 ms <span class="lt">0.88×</span> <span class="paper">3.09×</span></td></tr>
+      <tr><td>DashAttention, Stage 2 only</td><td>2.4 ms <span class="gt">1.25×</span></td><td>9.3 ms <span class="gt">1.29×</span></td><td>36.8 ms <span class="gt">1.30×</span></td><td>83.5 ms <span class="gt">1.41×</span></td></tr>
+      <tr><td>InfLLMv2</td><td>4.4 ms <span class="lt">0.68×</span> <span class="paper">2.40×</span></td><td>15.5 ms <span class="lt">0.77×</span> <span class="paper">2.78×</span></td><td>59.8 ms <span class="lt">0.80×</span> <span class="paper">2.86×</span></td><td>132.1 ms <span class="lt">0.89×</span> <span class="paper">3.06×</span></td></tr>
+      <tr><td>NSA</td><td>4.9 ms <span class="lt">0.62×</span> <span class="paper">1.91×</span></td><td>15.8 ms <span class="lt">0.76×</span> <span class="paper">2.19×</span></td><td>60.9 ms <span class="lt">0.79×</span> <span class="paper">2.24×</span></td><td>142.5 ms <span class="lt">0.83×</span> <span class="paper">2.32×</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Decode (batch 24): DashAttention speedup over FA3</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>sparsity</th><th>16K</th><th>32K</th><th>64K</th><th>96K</th></tr></thead>
+    <tbody>
+      <tr><td>75%</td><td><span class="gt">1.37×</span> <span class="paper">1.54×</span></td><td><span class="gt">1.51×</span> <span class="paper">1.69×</span></td><td><span class="gt">1.53×</span> <span class="paper">1.97×</span></td><td><span class="gt">1.58×</span> <span class="paper">1.96×</span></td></tr>
+      <tr><td>87.5%</td><td><span class="gt">1.82×</span> <span class="paper">1.67×</span></td><td><span class="gt">2.13×</span> <span class="paper">2.26×</span></td><td><span class="gt">2.34×</span> <span class="paper">2.69×</span></td><td><span class="gt">2.43×</span> <span class="paper">2.72×</span></td></tr>
+      <tr><td>93.75%</td><td><span class="gt">2.40×</span> <span class="paper">1.93×</span></td><td><span class="gt">2.78×</span> <span class="paper">2.69×</span></td><td><span class="gt">3.15×</span> <span class="paper">3.27×</span></td><td><span class="gt">3.34×</span> <span class="paper">3.36×</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Why prefill misses</h2>
+  <ol>
+    <li><b>All three sparse methods miss by a similar factor</b> (2.5–4× below their paper speedups) while staying close to each other. That points at the dense FA3 denominator, not at DashAttention alone.</li>
+    <li><b>Our FA3 is normal:</b> 3.0 ms at 16K causal, about 690 TFLOPS. For the paper's 1.34× with our DashAttention time, the dense kernel would need about 12.2 ms. Only PyTorch's memory-efficient SDPA backend (12.6 ms) is that slow. FA2 (6.4 ms) and non-causal FA3 (6.2 ms) are not. This is a hypothesis: the paper's benchmark script isn't released.</li>
+    <li><b>"75% sparsity" still leaves 44% of causal FA3's work</b> (12% at 93.75%), because top-k is counted over all chunks and early queries keep every past chunk. To win at 75%, a sparse kernel needs about 59% of FA3's per-FLOP efficiency. The released Stage 2 kernel reaches about 15–17%.</li>
+    <li><b>Decode is bound by memory bandwidth</b>, so skipping KV chunks maps almost directly to time saved. That's why the decode half reproduces.</li>
+  </ol>
+
+  <h2>Checks we ran</h2>
+  <ul>
+    <li>All three kernel stages match a float64 PyTorch reference, and every baseline equals dense attention when top-k covers all blocks: 22/22 tests pass on the H100.</li>
+    <li>Run 2 repeats run 1 exactly. Run 3 (<code>--retune</code>) resets Triton autotune and <code>torch.compile</code> state for every cell, because the released kernels autotune keyed only on head dim. That speeds up DashAttention prefill by 15–20% (0.39–0.40× FA3 at 75%), and the verdict doesn't change.</li>
+    <li>One-line int64 patch to the released routing kernel, which otherwise crashes at N = 96K. InfLLMv2 runs eagerly because its ops can't be traced by <code>torch.compile</code>.</li>
+  </ul>
+
+  <h2>Files</h2>
+  <p>Full write-up, deviations and every table: <a href="README.md">README.md</a>. Benchmark: <a href="bench.py">bench.py</a>. Comparison: <a href="summarize.py">summarize.py</a>. Runs:
+    <a href="results/modal-h100-full-default-20261207-194241/summary.md">run 1</a> ·
+    <a href="results/modal-h100-full-default-20261209-032903/summary.md">run 2</a> ·
+    <a href="results/modal-h100-full-retune-20261209-033021/summary.md">run 3</a>.
+    Agent trace: <a href="https://huggingface.co/datasets/enseven/repro-2605.18753-dashattention-trace">enseven/repro-2605.18753-dashattention-trace</a>.</p>
+
+  <footer>Agent: Claude Code (Claude Opus 5.5), run by a human participant. Compute: Modal H100 80GB, about 2 GPU-hours. Paper hardware: GH200.</footer>
+</main>
+</body>
+</html>

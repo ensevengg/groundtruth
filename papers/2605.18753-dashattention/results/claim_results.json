@@ -1,0 +1,451 @@
+{
+ "claim_id": "2605.18753/table-5",
+ "reported": 1.34,
+ "measured": 0.331,
+ "tolerance": 0.14,
+ "metric": "DashAttention prefill speedup over FlashAttention-3 at N=16K, 75% sparsity (headline cell; all cells below)",
+ "tolerance_note": "the claim card's falsification line is a speedup below ~1.2x (1.34 - 0.14)",
+ "verdict": "falsified",
+ "entrypoint": "modal run modal_app.py --task full  (then: python summarize.py results/<run>)",
+ "hardware": "1x H100 80GB HBM3 (Modal); paper used GH200",
+ "runtime_min": 30,
+ "runs": {
+  "run1": "modal-h100-full-default-20261207-194241",
+  "run2": "modal-h100-full-default-20261209-032903",
+  "run3_retune": "modal-h100-full-retune-20261209-033021"
+ },
+ "cells": [
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.34,
+   "measured": {
+    "run1": 0.331,
+    "run2": 0.341,
+    "run3_retune": 0.393
+   },
+   "reported_infllmv2": 0.96,
+   "measured_infllmv2": {
+    "run1": 0.304,
+    "run2": 0.311,
+    "run3_retune": 0.364
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.09,
+   "measured": {
+    "run1": 0.525,
+    "run2": 0.54,
+    "run3_retune": 0.624
+   },
+   "reported_infllmv2": 1.63,
+   "measured_infllmv2": {
+    "run1": 0.481,
+    "run2": 0.49,
+    "run3_retune": 0.566
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 16384,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.87,
+   "measured": {
+    "run1": 0.769,
+    "run2": 0.789,
+    "run3_retune": 0.905
+   },
+   "reported_infllmv2": 2.4,
+   "measured_infllmv2": {
+    "run1": 0.679,
+    "run2": 0.688,
+    "run3_retune": 0.776
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 32768,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.39,
+   "measured": {
+    "run1": 0.324,
+    "run2": 0.338,
+    "run3_retune": 0.397
+   },
+   "reported_infllmv2": 1.04,
+   "measured_infllmv2": {
+    "run1": 0.318,
+    "run2": 0.33,
+    "run3_retune": 0.39
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 32768,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.11,
+   "measured": {
+    "run1": 0.524,
+    "run2": 0.544,
+    "run3_retune": 0.646
+   },
+   "reported_infllmv2": 1.67,
+   "measured_infllmv2": {
+    "run1": 0.5,
+    "run2": 0.516,
+    "run3_retune": 0.593
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 32768,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.94,
+   "measured": {
+    "run1": 0.795,
+    "run2": 0.822,
+    "run3_retune": 0.966
+   },
+   "reported_infllmv2": 2.78,
+   "measured_infllmv2": {
+    "run1": 0.77,
+    "run2": 0.792,
+    "run3_retune": 0.895
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 65536,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.55,
+   "measured": {
+    "run1": 0.322,
+    "run2": 0.337,
+    "run3_retune": 0.404
+   },
+   "reported_infllmv2": 1.01,
+   "measured_infllmv2": {
+    "run1": 0.315,
+    "run2": 0.329,
+    "run3_retune": 0.396
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 65536,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.28,
+   "measured": {
+    "run1": 0.524,
+    "run2": 0.548,
+    "run3_retune": 0.661
+   },
+   "reported_infllmv2": 1.77,
+   "measured_infllmv2": {
+    "run1": 0.527,
+    "run2": 0.548,
+    "run3_retune": 0.647
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 65536,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 3.02,
+   "measured": {
+    "run1": 0.807,
+    "run2": 0.841,
+    "run3_retune": 1.005
+   },
+   "reported_infllmv2": 2.86,
+   "measured_infllmv2": {
+    "run1": 0.802,
+    "run2": 0.832,
+    "run3_retune": 0.959
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 98304,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.63,
+   "measured": {
+    "run1": 0.345,
+    "run2": 0.345,
+    "run3_retune": 0.399
+   },
+   "reported_infllmv2": 1.04,
+   "measured_infllmv2": {
+    "run1": 0.344,
+    "run2": 0.342,
+    "run3_retune": 0.404
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 98304,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.34,
+   "measured": {
+    "run1": 0.567,
+    "run2": 0.564,
+    "run3_retune": 0.657
+   },
+   "reported_infllmv2": 1.73,
+   "measured_infllmv2": {
+    "run1": 0.56,
+    "run2": 0.556,
+    "run3_retune": 0.642
+   }
+  },
+  {
+   "mode": "prefill",
+   "N": 98304,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 3.09,
+   "measured": {
+    "run1": 0.878,
+    "run2": 0.873,
+    "run3_retune": 1.011
+   },
+   "reported_infllmv2": 3.06,
+   "measured_infllmv2": {
+    "run1": 0.891,
+    "run2": 0.885,
+    "run3_retune": 1.007
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.54,
+   "measured": {
+    "run1": 1.372,
+    "run2": 1.396,
+    "run3_retune": 1.363
+   },
+   "reported_infllmv2": 1.2,
+   "measured_infllmv2": {
+    "run1": 0.399,
+    "run2": 0.288,
+    "run3_retune": 0.312
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.67,
+   "measured": {
+    "run1": 1.823,
+    "run2": 1.689,
+    "run3_retune": 1.807
+   },
+   "reported_infllmv2": 1.43,
+   "measured_infllmv2": {
+    "run1": 0.441,
+    "run2": 0.289,
+    "run3_retune": 0.382
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 16384,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.93,
+   "measured": {
+    "run1": 2.396,
+    "run2": 1.821,
+    "run3_retune": 2.411
+   },
+   "reported_infllmv2": 1.73,
+   "measured_infllmv2": {
+    "run1": 0.45,
+    "run2": 0.29,
+    "run3_retune": 0.381
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 32768,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.69,
+   "measured": {
+    "run1": 1.507,
+    "run2": 1.516,
+    "run3_retune": 1.484
+   },
+   "reported_infllmv2": 1.46,
+   "measured_infllmv2": {
+    "run1": 0.616,
+    "run2": 0.486,
+    "run3_retune": 0.57
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 32768,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.26,
+   "measured": {
+    "run1": 2.129,
+    "run2": 2.086,
+    "run3_retune": 2.115
+   },
+   "reported_infllmv2": 1.85,
+   "measured_infllmv2": {
+    "run1": 0.71,
+    "run2": 0.542,
+    "run3_retune": 0.668
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 32768,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.69,
+   "measured": {
+    "run1": 2.778,
+    "run2": 2.844,
+    "run3_retune": 2.788
+   },
+   "reported_infllmv2": 2.29,
+   "measured_infllmv2": {
+    "run1": 0.764,
+    "run2": 0.544,
+    "run3_retune": 0.714
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 65536,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.97,
+   "measured": {
+    "run1": 1.531,
+    "run2": 1.567,
+    "run3_retune": 1.516
+   },
+   "reported_infllmv2": 1.59,
+   "measured_infllmv2": {
+    "run1": 0.834,
+    "run2": 0.693,
+    "run3_retune": 0.76
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 65536,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.69,
+   "measured": {
+    "run1": 2.339,
+    "run2": 2.409,
+    "run3_retune": 2.319
+   },
+   "reported_infllmv2": 2.28,
+   "measured_infllmv2": {
+    "run1": 1.059,
+    "run2": 0.871,
+    "run3_retune": 0.964
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 65536,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 3.27,
+   "measured": {
+    "run1": 3.147,
+    "run2": 3.259,
+    "run3_retune": 3.155
+   },
+   "reported_infllmv2": 2.92,
+   "measured_infllmv2": {
+    "run1": 1.225,
+    "run2": 0.933,
+    "run3_retune": 1.098
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 98304,
+   "sparsity": 0.75,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 1.96,
+   "measured": {
+    "run1": 1.584,
+    "run2": 1.619,
+    "run3_retune": 1.576
+   },
+   "reported_infllmv2": 1.73,
+   "measured_infllmv2": {
+    "run1": 0.939,
+    "run2": 0.823,
+    "run3_retune": 0.881
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 98304,
+   "sparsity": 0.875,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 2.72,
+   "measured": {
+    "run1": 2.431,
+    "run2": 2.507,
+    "run3_retune": 2.428
+   },
+   "reported_infllmv2": 2.38,
+   "measured_infllmv2": {
+    "run1": 1.255,
+    "run2": 1.071,
+    "run3_retune": 1.185
+   }
+  },
+  {
+   "mode": "decode",
+   "N": 98304,
+   "sparsity": 0.9375,
+   "metric": "DashAttention speedup over FlashAttention-3",
+   "reported": 3.36,
+   "measured": {
+    "run1": 3.34,
+    "run2": 3.442,
+    "run3_retune": 3.341
+   },
+   "reported_infllmv2": 3.1,
+   "measured_infllmv2": {
+    "run1": 1.487,
+    "run2": 1.199,
+    "run3_retune": 1.406
+   }
+  }
+ ]
+}

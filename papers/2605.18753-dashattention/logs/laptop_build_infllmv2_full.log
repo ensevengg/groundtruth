@@ -1,0 +1,80 @@
+Using pip 26.3 from <repo>/papers/2605.18753-dashattention/.venv/lib/python3.12/site-packages/pip (python 3.12)
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Running command Preparing metadata (pyproject.toml)
+
+
+  torch.__version__  = 2.10.0+cu130
+
+
+  running dist_info
+  creating /tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info
+  writing /tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/PKG-INFO
+  writing dependency_links to /tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/dependency_links.txt
+  writing requirements to /tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/requires.txt
+  writing top-level names to /tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/top_level.txt
+  writing manifest file '/tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/SOURCES.txt'
+  W1207 18:37:05.657000 107025 torch/utils/cpp_extension.py:659] Attempted to use ninja as the BuildExtension backend but we could not find ninja.. Falling back to using the slow distutils backend.
+  reading manifest file '/tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/SOURCES.txt'
+  writing manifest file '/tmp/pip-modern-metadata-_8h4dhf6/infllm_v2.egg-info/SOURCES.txt'
+  creating '/tmp/pip-modern-metadata-_8h4dhf6/infllm_v2-0.0.0.dist-info'
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: infllm_v2
+  Building wheel for infllm_v2 (pyproject.toml): started
+  Running command Building wheel for infllm_v2 (pyproject.toml)
+
+
+  torch.__version__  = 2.10.0+cu130
+
+
+  running bdist_wheel
+  W1207 18:37:06.955000 107060 torch/utils/cpp_extension.py:659] Attempted to use ninja as the BuildExtension backend but we could not find ninja.. Falling back to using the slow distutils backend.
+  running build
+  running build_py
+  running build_ext
+  W1207 18:37:06.964000 107060 torch/utils/cpp_extension.py:525] The detected CUDA version (13.5) has a minor version mismatch with the version that was used to compile PyTorch (13.0). Most likely this shouldn't be a problem.
+  W1207 18:37:06.964000 107060 torch/utils/cpp_extension.py:535] There are no c++ version bounds defined for CUDA version 13.5
+  installing to build/bdist.linux-x86_64/wheel
+  running install
+  running install_lib
+  creating build/bdist.linux-x86_64/wheel
+  creating build/bdist.linux-x86_64/wheel/infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/__init__.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/blockmask_to_uint64.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/compress_k.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/infllmv2_sparse_attention.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/max_pooling_1d.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/topk_to_uint64.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/uint64_to_bool.py -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  copying build/lib.linux-x86_64-cpython-312/infllm_v2/C.cpython-312-x86_64-linux-gnu.so -> build/bdist.linux-x86_64/wheel/./infllm_v2
+  running install_egg_info
+  running egg_info
+  writing infllm_v2.egg-info/PKG-INFO
+  writing dependency_links to infllm_v2.egg-info/dependency_links.txt
+  writing requirements to infllm_v2.egg-info/requires.txt
+  writing top-level names to infllm_v2.egg-info/top_level.txt
+  reading manifest file 'infllm_v2.egg-info/SOURCES.txt'
+  writing manifest file 'infllm_v2.egg-info/SOURCES.txt'
+  Copying infllm_v2.egg-info to build/bdist.linux-x86_64/wheel/./infllm_v2-0.0.0-py3.12.egg-info
+  running install_scripts
+  creating build/bdist.linux-x86_64/wheel/infllm_v2-0.0.0.dist-info/WHEEL
+  creating '/tmp/pip-ephem-wheel-cache-y5kz1_pl/wheels/8f/63/1c/290b4ea1bb627825e9130f39004398868b49a3e525b4bbd5a9/tmpy1rt9phn/.tmp-2gch54n_/infllm_v2-0.0.0-cp312-cp312-linux_x86_64.whl' and adding 'build/bdist.linux-x86_64/wheel' to it
+  adding 'infllm_v2/C.cpython-312-x86_64-linux-gnu.so'
+  adding 'infllm_v2/__init__.py'
+  adding 'infllm_v2/blockmask_to_uint64.py'
+  adding 'infllm_v2/compress_k.py'
+  adding 'infllm_v2/infllmv2_sparse_attention.py'
+  adding 'infllm_v2/max_pooling_1d.py'
+  adding 'infllm_v2/topk_to_uint64.py'
+  adding 'infllm_v2/uint64_to_bool.py'
+  adding 'infllm_v2-0.0.0.dist-info/METADATA'
+  adding 'infllm_v2-0.0.0.dist-info/WHEEL'
+  adding 'infllm_v2-0.0.0.dist-info/top_level.txt'
+  adding 'infllm_v2-0.0.0.dist-info/RECORD'
+  removing build/bdist.linux-x86_64/wheel
+  Building wheel for infllm_v2 (pyproject.toml): finished with status 'done'
+  Created wheel for infllm_v2: filename=infllm_v2-0.0.0-cp312-cp312-linux_x86_64.whl size=5356392 sha256=85c5a683085b8bea43f2f87666b3d5d3aa5d2735d9115314f8e893abf40ca5e7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-y5kz1_pl/wheels/8f/63/1c/290b4ea1bb627825e9130f39004398868b49a3e525b4bbd5a9
+Successfully built infllm_v2
+Installing collected packages: infllm_v2
+Successfully installed infllm_v2-0.0.0

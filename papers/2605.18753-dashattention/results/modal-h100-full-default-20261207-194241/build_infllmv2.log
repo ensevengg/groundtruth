@@ -1,0 +1,9 @@
+ csrc/cutlass | 2 +-
+ setup.py     | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+  Created wheel for infllm_v2: filename=infllm_v2-0.0.0-cp312-cp312-linux_x86_64.whl size=2828461 sha256=0fe05391b1150d2e80788b94d5ace98966bdb97a3568b7b89ec10e687ebfb68b
+  Stored in directory: /tmp/pip-ephem-wheel-cache-j4ytxtkw/wheels/5e/fe/d8/68ef26eb3c8bdd716f54660a6f6029c307039826aca156cdaa
+Successfully built infllm_v2
+Installing collected packages: infllm_v2
+Successfully installed infllm_v2-0.0.0
+infllm_v2 import OK /usr/local/lib/python3.12/site-packages/infllm_v2/__init__.py
