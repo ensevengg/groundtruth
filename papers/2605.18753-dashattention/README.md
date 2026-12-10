@@ -15,7 +15,33 @@ short_description: DashAttention Table 5 speedups vs FA3 on H100
 
 ## Takeaway
 
-_To be written by the participant._
+tldr; The DashAttention claims in the paper hold on the decode side of things, but fail on the prefill (0.32–0.40x against the paper's 1.34–1.63x, at 75% sparsity). The claims from the paper are hence falsified.
+
+### Prefill: why it fails
+
+FA3 only computes the lower triangle of chunks, so a kernel doing about 22% of the full grid of chunks (75% sparsity) is doing around 44% of FA3's work. If DashAttention did 44% of the work done by FlashAttention-3, it would be around 2.3x faster, but it doesn't because the released attention kernel runs at about 15-17% of FA3's efficiency. The routing stage (Stage 1) adds more time to the whole process, about 1.4ms of the 9.1ms at 16K, thus increasing the time further.
+
+At 75% sparsity, DashAttention prefill is within 10% of InfLLMv2. Hence, DashAttention has a speedup of 0.99-1.10x over InfLLMv2, where the paper shows a clear lead. This tie is the claim card's second falsification condition. The paper's lead over InfLLMv2 at 75% was 1.34-1.57x.
+
+### Why our numbers differ from the paper's
+
+We also found something more interesting: DashAttention, InfLLMv2 and NSA all miss their paper speedups by a similar factor of about 2.5-4x. This points at the paper's dense FA3 timing, not at DashAttention alone.
+Our FA3 was also normal for an H100, at about 690 TFLOPS.
+
+To get to the paper's claimed numbers, the dense run would have to take about 12ms (comes from our DashAttention time 9.1ms multiplied by the paper's 1.34x) at 16K. Only PyTorch's slow memory efficient backend takes that long.
+**One thing we'd clarify here, this is a hypothesis, because the authors didn't release their benchmark script.**
+
+### Decode: why it holds
+
+Decode holds because it is limited by memory reads, so skipping 75-94% of the KV cache saves time almost directly. The numbers we got are 1.37-3.44x vs the paper's 1.54-3.36x, with the 96K/93.75% cell matching. **DashAttention beats InfLLMv2 in every decode cell.**
+
+### How sure we are
+
+Just to be sure of the numbers, we re-ran the same experiment 3 times, and all 3 full runs gave the same verdict, including one modified to retune the kernels every cell.
+
+Some caveats we had:
+- We ran on an H100 instead of the paper's GH200. They use the same Hopper GPU chip, and since prefill is compute bound, the GH200's faster memory won't explain a 4x gap.
+- The released routing kernel crashes at 96K, so we needed a one line int64 fix to get that column's numbers.
 
 ## The claim (from the hackathon claim card)
 
@@ -149,6 +175,7 @@ Each run's full tables, with all four methods and every cell, are in its `summar
 | [`reference.py`](reference.py), [`tests/`](tests/) | float64 reference and correctness tests. |
 | [`third_party/`](third_party/) | The authors' `dash_attn` (with the int64 patch) and the NSA Triton ops, each with an `UPSTREAM.md`. |
 | [`pyproject.toml`](pyproject.toml), [`uv.lock`](uv.lock), [`requirements-modal.txt`](requirements-modal.txt) | Environment. The Modal image installs the exact versions from the lock. |
+| [`results/claim_results.json`](results/claim_results.json) | Paper value vs ours for every Table 5 cell (DashAttention and InfLLMv2 speedups over FA3), across all three runs. |
 | [`results/`](results/) | One folder per GPU run, with `results.json`, `summary.md`, `nvidia-smi.txt`, `pip-freeze.txt`, the InfLLMv2 build log and the full `run.log`. |
 | [`logs/`](logs/) | Local logs (laptop correctness, builds) and the Modal client logs. |
 
