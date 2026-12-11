@@ -36,7 +36,7 @@ ax.plot([], [], "*", color="k", ms=11, ls="none", label="paper, Table 6 (step 30
 ax.set_xlabel("training step")
 ax.set_ylabel("C4 validation loss (true token mean)")
 ax.set_ylim(2.9, 4.4)
-ax.set_title("LLaMA-350M on C4, H100: mean of 2 seeds (faint: each seed)")
+ax.set_title("LLaMA-350M on C4, H100: mean of 3 seeds (faint: each seed)")
 ax.grid(alpha=0.3)
 ax.legend(fontsize=8)
 fig.tight_layout()
