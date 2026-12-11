@@ -120,8 +120,14 @@ Since every pipeline went through the identical setup, these shift all three los
 | [`summarize.py`](summarize.py), [`plot.py`](plot.py) | Compare with Table 6, apply the criterion, plot. |
 | [`results/modal/runs/`](results/modal/runs/) | Per run: `config.json`, `log.jsonl` (every step and eval), `stdout.log`, `nvidia-smi.txt`, `pip-freeze.txt`. |
 | [`results/modal/data/`](results/modal/data/) | `meta.json` of the tokenized train and validation sets. |
+| [`export_hf.py`](export_hf.py) | Converts the final weights to `transformers` format and checks them against `model.py`. |
 | [`logs/`](logs/) | Laptop logs (data build, smoke and resume tests) and Modal client logs. |
 | [`pyproject.toml`](pyproject.toml), [`uv.lock`](uv.lock), [`requirements-modal.txt`](requirements-modal.txt) | Environment (torch 2.10.0 cu130). |
+
+## Trained models and agent trace
+
+- **Models:** all nine final checkpoints (3 pipelines × 3 seeds) are in [enseven/muon-momentum-llama350m-c4](https://huggingface.co/enseven/muon-momentum-llama350m-c4), loadable with `transformers`.
+- **Agent trace:** [enseven/repro-2606.03899-muon-momentum-trace](https://huggingface.co/datasets/enseven/repro-2606.03899-muon-momentum-trace), the Claude Code session with personal data removed. The trace ends after the 3-seed results update. The rest of the session was the agent's feedback on drafts of the participant's takeaway, plus publishing.
 
 ## Reproduce
 
