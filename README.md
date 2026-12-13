@@ -11,6 +11,8 @@ Independent reproductions of NeurIPS 2026 papers. Each one takes a single headli
 | | Decode speedup over FlashAttention-3 | 1.54–3.36× | 1.37–3.44× | Holds |
 | [Muon momentum](papers/2606.03899-muon-momentum) | Loss increase when orthogonalizing before momentum | +0.187 | +0.168 | ✅ Verified |
 | | Loss increase with no momentum | +0.271 | +0.299 | ✅ Verified |
+| [LoRA learning rate](papers/2602.04998-lora-lr) | Largest gap between LoRA and a variant, each at its best rate | 0.43 points | 0.95 points | ✅ Verified |
+| | PiSSA's accuracy drop at LoRA's learning rate | 5.59 points | 5.15 points | ✅ Verified |
 
 ## Takeaways
 
@@ -39,6 +41,14 @@ Independent reproductions of NeurIPS 2026 papers. Each one takes a single headli
 - **Tested on:** H100, nine runs of a 350M LLaMA on C4 (3 methods × 3 seeds).
 
 <img src="papers/2606.03899-muon-momentum/results/val_loss_curves.png" width="600" alt="Validation loss over training for the three Muon variants, with the paper's final values marked">
+
+### LoRA: tune the learning rate before comparing methods
+
+[Paper](https://arxiv.org/abs/2602.04998) · [Full write-up](papers/2602.04998-lora-lr) · [Visual explainer](https://enseven-repro-2602-04998-lora-lr.static.hf.space/explainer.html) · [Space](https://huggingface.co/spaces/enseven/repro-2602.04998-lora-lr)
+
+- **Plain LoRA is enough:** no variant beat it once each method had its own best learning rate.
+- **Watch out:** one seed per run, and the largest gap (0.95) is close to the ~1 point limit. We used the paper's best rates instead of searching again.
+- **Tested on:** H100 and A100, seven fine-tuning runs of Qwen3-0.6B.
 
 ## How verdicts are decided
 
