@@ -1,0 +1,39 @@
+[project]
+name = "repro-2602-04998-lora-lr"
+version = "0.1.0"
+description = "Reproduction of 'Learning Rate Matters: Vanilla LoRA May Suffice for LLM Fine-tuning' (NeurIPS 2026, arXiv 2602.04998), Table 7: Qwen3-0.6B on MetaMathQA"
+requires-python = "==3.12.*"
+# Versions are the authors' run-lora/requirements.txt, except where noted.
+dependencies = [
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "torchaudio==2.7.1",
+    "flash-attn",
+    "accelerate==1.10.1",
+    "bitsandbytes==0.49.2",
+    "datasets==4.0.0",
+    "deepspeed==0.17.5",
+    "Fraction==2.2.0",
+    "huggingface_hub==0.34.4",
+    "numpy",  # authors list 2.4.4, which vllm 0.10.1.1 (numba) does not allow
+    "peft==0.17.1",
+    "safetensors==0.7.0",
+    "transformers==4.56.0",
+    "vllm==0.10.1.1",
+    "wandb",  # train.sh passes --report_to wandb; we run with WANDB_MODE=disabled
+]
+
+[dependency-groups]
+cloud = ["modal"]
+
+[tool.uv.sources]
+# cu128 instead of the authors' cu126: the laptop's RTX 5060 (sm_120) needs it, and one build for both keeps the env identical.
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }
+flash-attn = { url = "https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.2/flash_attn-2.8.2+cu12torch2.7cxx11abiFALSE-cp312-cp312-linux_x86_64.whl" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
