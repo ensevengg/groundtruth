@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoRA Learning Rate Reproduction</title>
+<style>
+  :root { --bg:#fbfbfa; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --card:#ffffff;
+          --ok:#1a7f37; --okbg:#e6f4ea; --accent:#3b5bdb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141416; --fg:#ececee; --muted:#a0a3a8; --line:#2c2c30; --card:#1c1c1f;
+            --ok:#56d364; --okbg:#12261a; --accent:#8ea6ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:40px 16px 64px; }
+  h1 { font-size:1.6rem; line-height:1.25; margin:0 0 6px; }
+  h2 { font-size:1.15rem; margin:36px 0 10px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  a { color:var(--accent); }
+  .verdict { display:flex; gap:14px; align-items:flex-start; background:var(--okbg); border-radius:10px; padding:16px 18px; }
+  .badge { font-weight:700; color:var(--ok); border:1.5px solid var(--ok); border-radius:999px; padding:2px 12px; white-space:nowrap; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  thead th { color:var(--muted); font-weight:600; font-size:.82rem; }
+  tr:last-child td { border-bottom:0; }
+  tr.hl td { font-weight:700; }
+  .paper { color:var(--muted); font-weight:400; }
+  img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  ul { padding-left:20px; } li { margin:6px 0; }
+  code { font-size:.88em; background:var(--line); padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:.85rem; margin-top:40px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Learning Rate Matters: vanilla LoRA may suffice (Table 7)</h1>
+  <p class="sub">Reproduction of arXiv <a href="https://arxiv.org/abs/2602.04998">2602.04998</a> (NeurIPS 2026).
+    Qwen3-0.6B-Base fine-tuned on 100k MetaMathQA examples, rank 128, one GPU per run on Modal.
+    New to LoRA? Start with the <a href="explainer.html"><b>visual explainer</b></a>. Full details are in the <a href="README.md">README</a>.</p>
+
+  <div class="verdict">
+    <span class="badge">verified</span>
+    <div>With each method at its best learning rate, no variant beats plain LoRA, and all four finish within <b>0.95</b> points of it (paper: 0.43).
+      PiSSA needs a 10× lower rate: at LoRA's rate it loses <b>5.15</b> points (paper: 5.59).
+      This is one seed per run, and we used the paper's best rates instead of searching for them again.</div>
+  </div>
+
+  <h2>Each method at its best learning rate</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Method</th><th>LR</th><th>GSM8K</th><th>MATH</th><th>Ours (1 seed)</th><th>Paper (3 seeds)</th><th>Ours vs LoRA</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>LoRA</td><td>2e-4</td><td>67.63</td><td>32.30</td><td>49.97</td><td class="paper">49.60 ± 0.18</td><td>–</td></tr>
+      <tr><td>DoRA</td><td>1.12e-4</td><td>66.03</td><td>33.38</td><td>49.70</td><td class="paper">49.45 ± 0.25</td><td>−0.26</td></tr>
+      <tr><td>Init[AB]</td><td>1.12e-4</td><td>66.26</td><td>32.00</td><td>49.13</td><td class="paper">49.29 ± 0.23</td><td>−0.84</td></tr>
+      <tr><td>PiSSA</td><td>2e-5</td><td>66.03</td><td>32.06</td><td>49.05</td><td class="paper">49.43 ± 0.19</td><td>−0.92</td></tr>
+      <tr><td>MiLoRA</td><td>6.32e-5</td><td>65.20</td><td>32.84</td><td>49.02</td><td class="paper">49.17 ± 0.38</td><td>−0.95</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>LoRA and PiSSA at the same rate</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>LR for both</th><th>LoRA</th><th>PiSSA</th><th>PiSSA − LoRA</th><th>Paper's gap</th></tr></thead>
+    <tbody>
+      <tr><td>2e-5</td><td>48.28</td><td>49.05</td><td>+0.77</td><td class="paper">+1.06</td></tr>
+      <tr class="hl"><td>2e-4</td><td>49.97</td><td>43.90</td><td>−6.07</td><td class="paper">−5.76</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Sweep and training loss</h2>
+  <img src="results/lr_matters.png" alt="Left: the paper's accuracy curves by learning rate with our seven runs as dots on them. Right: our training loss, where PiSSA at 2e-4 jumps early and recovers slowly.">
+
+  <h2>How it was done</h2>
+  <ul>
+    <li>The authors' own training and scoring scripts, unmodified, pinned to one commit of <a href="https://github.com/yuang-lee/lr-matters-lora">lr-matters-lora</a>.</li>
+    <li>Same model, data, rank, global batch size (64), schedule and tests as the paper's Table 7.</li>
+    <li>Deviations: one seed instead of three, no learning-rate search, one H100 or A100 instead of four RTX 3090 / A6000.</li>
+  </ul>
+
+  <footer>Code, logs and every model answer: <a href="README.md">README</a> · <a href="results/summary.md">summary.md</a> · <a href="results/claim_results.json">claim_results.json</a> · <a href="results/analysis.json">analysis.json</a> · <a href="https://huggingface.co/datasets/enseven/repro-2602.04998-lora-lr-trace">agent trace</a>. Agent: Claude Code.</footer>
+</main>
+</body>
+</html>

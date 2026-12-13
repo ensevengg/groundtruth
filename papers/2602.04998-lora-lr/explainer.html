@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoRA Learning Rates Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#ececea);--mute:light-dark(#5c5c58,#a5a59f);--con:light-dark(#efefec,#262624);--con2:light-dark(#bdbdb7,#5a5a55);--lora:light-dark(#2a78d6,#3987e5);--pissa:light-dark(#eb6834,#d95926);--line:light-dark(#d8d8d4,#3a3a35)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.con{background:var(--con)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;max-width:17em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.lede{font-size:18px;color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:end}
+.verdict{border-top:6px solid var(--ink);padding-top:12px}
+.verdict b{font-size:clamp(36px,5vw,56px);line-height:1;letter-spacing:-.02em;display:block}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px;margin-top:16px}
+.figs div{font-size:14px;color:var(--mute)}.figs strong{display:block;font-size:30px;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start}
+.panel{background:var(--bg);padding:18px;border-radius:4px}
+.panel+.panel{margin-top:14px}.panel.con{background:var(--con)}.panel.con .f{background:var(--bg)}
+.plain{border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+code,.f{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--con);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.con code,.con .f{background:var(--bg)}.panel code,.panel .f{background:var(--con)}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:32px;margin:0}
+.ctl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
+.ctl output{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.2em;gap:10px 14px;align-items:center;margin-top:14px}
+.bars .n{font-weight:600;font-size:15px}.bars .v{font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:20px;border-radius:0 4px 4px 0;background:var(--con2);transition:width .25s}
+.say{font-size:17px;margin:16px 0 0;min-height:3.2em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:8px 0 0}.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend i{width:20px;border-top:3px solid}.legend i.dot{width:11px;height:11px;border:0;border-radius:50%;background:var(--mute)}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute)}svg .s{fill:var(--ink);font-weight:600}
+.chart{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:13px;box-shadow:0 2px 10px #0002;white-space:pre;font-variant-numeric:tabular-nums;display:none;z-index:2;top:8px}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:18px}
+.mats .panel+.panel{margin:0}
+.mats p{font-size:15px;margin:8px 0 0}
+.mats small{color:var(--mute);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps div{border-top:6px solid var(--ink);padding:12px 16px 0 0;font-size:15px}.steps b{display:block;font-size:17px;margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--mute)}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px}
+ul{padding-left:20px;margin:0}li{margin:6px 0;max-width:68ch}
+:focus-visible{outline:2px solid var(--lora);outline-offset:3px}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr);gap:24px}.steps{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}svg text{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>Plain LoRA keeps up, once every method gets its own learning rate</h1>
+    <p class="lede">Many papers propose a better LoRA. This one (arXiv 2602.04998) says much of the improvement disappears if you tune the learning rate for each method. We re-ran seven of its training runs, and the claim holds.</p>
+  </div>
+  <div class="verdict">
+    <b>Verified</b>
+    <div class="figs">
+      <div><strong>0.95 points</strong>largest gap to LoRA, each method at its best rate</div>
+      <div><strong>6.07 points</strong>gap between LoRA and PiSSA when both use LoRA's rate</div>
+    </div>
+    <p class="note">One seed per run. Accuracy is the average of two math tests, GSM8K and MATH.</p>
+  </div>
+</div></section>
+
+<section class="band con"><div class="wrap two">
+  <div>
+    <h2>Pick one rate for everyone, and you pick the winner</h2>
+    <p>The <b>learning rate</b> is how big a step training takes each time it corrects the model. Too small and it barely learns. Too big and it overshoots.</p>
+    <p>Move the slider. Every method is trained with the same rate, which is how unfair comparisons happen. At low rates PiSSA crushes LoRA. At high rates LoRA crushes PiSSA. Neither result says which method is better.</p>
+    <p>Now press the button. Each method gets the rate that suits it, and the bars level out.</p>
+  </div>
+  <div class="panel">
+    <div class="ctl"><label for="lr">Learning rate for everyone</label><output id="lrv" for="lr"></output></div>
+    <input id="lr" type="range" min="0" max="12" step="1" value="8">
+    <button id="best" style="font:600 15px 'Hanken Grotesk',sans-serif;padding:9px 16px;min-height:44px;border:1.5px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer">Give each method its own best rate</button>
+    <div class="bars" id="bars"></div>
+    <p class="say" id="say" aria-live="polite"></p>
+    <p class="note">Accuracy in %, from the paper's Table 7 (average of 3 seeds). Our own runs are in the results below.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What LoRA does, and what the variants change</h2>
+  <p>A language model is mostly big grids of numbers, called weight matrices. Fine-tuning all of them is expensive. LoRA freezes each big matrix <span class="f">W</span> and trains two thin ones beside it, <span class="f">B</span> and <span class="f">A</span>. The layer then uses <span class="f">W + B·A</span>.</p>
+  <p>In this experiment one such <span class="f">W</span> has 2,048 × 1,024 = 2.1 million numbers. With rank 128, <span class="f">B</span> and <span class="f">A</span> together have 393,000, about a fifth as many. The variants mostly differ in <b>where B and A start</b>:</p>
+  <div class="mats">
+    <div class="panel con"><h3>LoRA</h3><small>best rate: 2e-4</small><p><b>A</b> starts as small random numbers and <b>B</b> as zeros. So B·A is zero, and training starts from exactly the original model.</p></div>
+    <div class="panel con"><h3>PiSSA</h3><small>best rate: 2e-5, ten times lower</small><p>Moves the <b>strongest</b> 128 directions of W into B and A, and freezes the rest. B and A start large.</p></div>
+    <div class="panel con"><h3>MiLoRA</h3><small>best rate: 6.3e-5</small><p>The opposite: moves the <b>weakest</b> 128 directions into B and A, so the important parts of W stay frozen.</p></div>
+    <div class="panel con"><h3>Init[AB]</h3><small>best rate: 1.1e-4</small><p>Both A and B start <b>random</b>. W is adjusted by the same amount, so the starting model doesn't change.</p></div>
+    <div class="panel con"><h3>DoRA</h3><small>best rate: 1.1e-4</small><p>Starts like LoRA, but splits each weight into a <b>direction</b> and a <b>length</b>, and trains the length separately.</p></div>
+  </div>
+  <p class="note">All five begin training from the same model in practice: on our laptop check, their starting losses were 0.438–0.439.</p>
+</div></section>
+
+<section class="band con"><div class="wrap two">
+  <div>
+    <h2>Why PiSSA needs smaller steps</h2>
+    <p>Any matrix can be split into directions, each with a strength. The chart shows all 1,024 strengths for one layer of the real model. The first few are far stronger than the rest.</p>
+    <p>PiSSA takes the 128 strongest, which hold about half of the matrix's total energy (its squared strengths). MiLoRA takes the 128 weakest, which hold about 0.5%.</p>
+    <p>The layer uses the <b>product</b> B·A. If A is large, a tiny nudge to B gets multiplied into a big change, and the other way round. We worked out the size of this effect for equal-sized nudges: PiSSA's weights move about <b>3.5× further</b> than LoRA's, and MiLoRA's only 1.15×.</p>
+    <p>The paper measures this properly as <b>curvature</b>: how steeply the loss bends around the starting point. PiSSA's is about 10× LoRA's, and its best learning rate is 10× lower. The usual rule is that the steeper the valley, the smaller the step you can take.</p>
+  </div>
+  <div>
+    <div class="panel">
+      <h3>Strength of each direction in one weight matrix</h3>
+      <div class="chart" id="spec"></div>
+      <p class="note">Query matrix of layer 14, Qwen3-0.6B-Base. The "half" and "0.5%" figures are medians over all 28 layers.</p>
+    </div>
+    <div class="panel">
+      <h3>Try it: drag right until the steep valley overshoots</h3>
+      <div class="ctl"><label for="toy">Learning rate</label><output id="toyv" for="toy"></output></div>
+      <input id="toy" type="range" min="0.02" max="0.6" step="0.01" value="0.1">
+      <div id="valleys"></div>
+      <p class="note">A toy, not our data. The right valley is 10× steeper, like the paper's curvature ratio. Each dot is one step of training. Real training uses a smarter optimizer, so PiSSA got worse at a high rate rather than blowing up.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>We could see the overshoot happen</h2>
+    <p>The rate ramps up over the first 47 steps. With PiSSA at LoRA's rate, the loss first falls, then <b>climbs back up</b> as the rate reaches its full size. It spends the rest of training recovering. At a rate ten times lower, PiSSA's curve is almost the same as LoRA's.</p>
+    <p>By the end, the loss has nearly caught up: 0.168, against 0.161 for LoRA. If you only checked the final training loss, you might think it was fine.</p>
+    <p>The tests say otherwise. PiSSA scores 25.0% on MATH instead of 32.1% at its own rate. On GSM8K it loses less, 62.8% against 66.0%.</p>
+    <p>LoRA at its low rate is the mirror image: it ends with the <b>highest</b> loss of all seven runs (0.177), yet scores 48.3%, well above PiSSA's 43.9%. One possible reading is that the early overshoot damaged things the base model already knew. We didn't test that.</p>
+  </div>
+  <div class="panel plain">
+    <h3>Training loss, our runs (lower is better)</h3>
+    <div class="chart" id="loss"></div>
+    <div class="legend"><span><i style="border-color:var(--pissa)"></i>PiSSA at 2e-4</span><span><i style="border-color:var(--pissa);border-top-style:dotted"></i>PiSSA at 2e-5</span><span><i style="border-color:var(--lora)"></i>LoRA at 2e-4</span></div>
+    <p class="note">Each point averages 25 steps. Hover or tap for values.</p>
+  </div>
+</div></section>
+
+<section class="band con"><div class="wrap">
+  <h2>What we ran</h2>
+  <div class="steps">
+    <div><b>Model</b>Qwen3-0.6B-Base, a small model that hasn't been taught to follow instructions.</div>
+    <div><b>Training</b>One pass over 100,000 worked math problems (MetaMathQA): 1,563 steps of 64 examples.</div>
+    <div><b>Test</b>1,319 grade-school problems (GSM8K) and 5,000 competition problems (MATH), scored and averaged.</div>
+    <div><b>Code</b>The authors' own training and scoring scripts, unchanged, on rented Modal GPUs. Total cost: about $17.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Our dots land on their curves</h2>
+    <p>The lines are the paper's full sweep, 13 rates and 3 seeds each. The dots are our seven runs. Every dot is within 0.4 points of the paper.</p>
+    <p>The peaks reach almost the same height, but PiSSA's sits ten times further left.</p>
+    <div class="panel con scroll" style="margin-top:18px"><table>
+      <thead><tr><th>Method</th><th>Rate</th><th>GSM8K</th><th>MATH</th><th>Ours</th><th>Paper</th></tr></thead><tbody id="tbl"></tbody>
+    </table></div>
+  </div>
+  <div class="panel plain">
+    <h3>Accuracy by learning rate (%)</h3>
+    <div class="chart" id="sweep"></div>
+    <div class="legend"><span><i style="border-color:var(--lora)"></i>LoRA</span><span><i style="border-color:var(--pissa)"></i>PiSSA</span><span><i style="border-color:var(--con2)"></i>DoRA, Init[AB], MiLoRA</span><span><i class="dot"></i>our runs, same colours</span></div>
+    <p class="note">Rates go up by about 1.8× per point. The chart is cut off below 30%. Hover or tap for every method's value.</p>
+  </div>
+</div></section>
+
+<section class="band con"><div class="wrap">
+  <h2>How sure can we be?</h2>
+  <div class="qa">
+    <div class="panel"><h3>The learning-rate part: very</h3><p>PiSSA loses 5.15 points at LoRA's rate. Counting only the luck of which questions are on the test, the plausible range is 3.8 to 6.5. The paper found 5.59.</p></div>
+    <div class="panel" style="margin:0"><h3>"LoRA is enough": less so</h3><p>The claim fails if a variant differs from LoRA by clearly more than about 1 point. Our largest gap is 0.95, with LoRA ahead. One seed can't rule out a true gap nearer 2, but the paper's three seeds put it at 0.43.</p></div>
+    <div class="panel" style="margin:0"><h3>Not tested</h3><ul><li>The search for the best rates. We used the ones the paper found.</li><li>The paper's other models, tasks, ranks and batch sizes.</li><li>The curvature measurement itself.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="note" style="margin:0"><a href="index.html">Summary page</a> · <a href="README.md">Full report, code and logs</a> · <a href="https://arxiv.org/abs/2602.04998">Paper (arXiv 2602.04998)</a> · <a href="https://github.com/yuang-lee/lr-matters-lora">Authors' code</a> · <a href="https://huggingface.co/datasets/enseven/repro-2602.04998-lora-lr-trace">Agent trace</a></p>
+</div></section>
+
+<script>
+{
+const D={"sweep":{"DoRA":[36.84,38.19,39.29,44.72,48.09,49.01,49.25,49.45,49.33,49.32,46.92,40.24,10.14],"Init[AB]":[33.4,35.81,41.2,47.27,49.27,49.02,48.81,49.29,48.51,47.37,44.81,39.41,0.93],"MiLoRA":[33.62,38.35,43.37,48.3,49.08,48.74,49.17,49.08,48.22,46.57,43.91,38.7,9.48],"LoRA":[21.48,24.52,31.94,43.07,48.37,48.81,49.27,49.46,49.6,48.95,47.08,40.76,1.27],"PiSSA":[38.13,44.51,48.11,48.77,49.43,49.09,48.44,47.1,43.84,39.66,34.37,27.18,17.35]},"ours":[["LoRA",8,67.63,32.3,49.97,"49.60"],["DoRA",7,66.03,33.38,49.7,"49.45"],["Init[AB]",7,66.26,32.0,49.13,"49.29"],["PiSSA",4,66.03,32.06,49.05,"49.43"],["MiLoRA",6,65.2,32.84,49.02,"49.17"],["LoRA",4,63.38,33.18,48.28,"48.37"],["PiSSA",8,62.77,25.02,43.9,"43.84"]],"loss":[[0.257,0.2462,0.266,0.271,0.2634,0.2591,0.2586,0.2547,0.2485,0.2489,0.2505,0.2357,0.2415,0.2415,0.2377,0.2337,0.2349,0.2303,0.2225,0.2193,0.2221,0.2254,0.219,0.2173,0.2151,0.2117,0.2155,0.205,0.2054,0.2012,0.1983,0.1978,0.1978,0.1951,0.192,0.191,0.1914,0.1883,0.1873,0.1823,0.1906,0.1837,0.1795,0.1844,0.1796,0.1738,0.1753,0.1797,0.1723,0.1701,0.1671,0.1679,0.1672,0.1657,0.1695,0.1654,0.1655,0.1682,0.1671,0.1685,0.1666,0.1676],[0.3162,0.2042,0.1952,0.1973,0.191,0.1889,0.1897,0.1887,0.1847,0.1866,0.1871,0.1802,0.1849,0.1852,0.1847,0.1817,0.1828,0.1827,0.1762,0.176,0.1786,0.1814,0.1792,0.1777,0.1764,0.1761,0.1797,0.1712,0.1743,0.1719,0.1712,0.1712,0.1723,0.1707,0.1691,0.1689,0.1704,0.1678,0.1697,0.1663,0.1746,0.1692,0.1672,0.1713,0.1675,0.164,0.1666,0.1706,0.1652,0.1642,0.1627,0.1624,0.1627,0.1613,0.166,0.1619,0.1621,0.1655,0.1652,0.1656,0.1639,0.1644],[0.2607,0.204,0.1948,0.1959,0.1898,0.1879,0.1882,0.1876,0.1836,0.1868,0.187,0.1796,0.185,0.1849,0.1844,0.1817,0.1825,0.1823,0.1761,0.1756,0.1777,0.1806,0.1785,0.1769,0.1754,0.1748,0.1783,0.1702,0.1728,0.1706,0.1696,0.1694,0.1704,0.1687,0.1673,0.1661,0.1672,0.165,0.1664,0.1632,0.1713,0.1655,0.1636,0.1672,0.1638,0.16,0.1624,0.1666,0.1605,0.1593,0.1581,0.1577,0.1579,0.1568,0.1614,0.1571,0.1575,0.1607,0.1601,0.1607,0.1589,0.1595]],"spec":[5.78,4.59,4.45,4.26,3.98,3.92,3.81,3.7,3.68,3.57,3.48,3.47,3.39,3.38,3.31,3.3,3.26,3.24,3.19,3.16,3.15,3.11,3.09,3.07,3.03,3.02,3.0,2.97,2.96,2.94,2.93,2.9,2.88,2.87,2.84,2.82,2.82,2.79,2.76,2.75,2.74,2.72,2.69,2.67,2.66,2.65,2.65,2.63,2.62,2.62,2.59,2.58,2.57,2.56,2.55,2.54,2.54,2.53,2.52,2.51,2.49,2.48,2.46,2.45,2.43,2.42,2.41,2.41,2.4,2.39,2.39,2.38,2.36,2.36,2.35,2.34,2.34,2.32,2.32,2.31,2.3,2.29,2.28,2.28,2.26,2.25,2.25,2.24,2.23,2.22,2.22,2.22,2.21,2.2,2.19,2.18,2.17,2.17,2.16,2.16,2.15,2.15,2.13,2.12,2.12,2.12,2.11,2.11,2.1,2.09,2.08,2.08,2.07,2.06,2.06,2.06,2.06,2.04,2.04,2.03,2.02,2.01,2.01,2.0,2.0,1.99,1.99,1.98,1.97,1.97,1.96,1.95,1.94,1.94,1.93,1.93,1.92,1.92,1.91,1.91,1.91,1.9,1.9,1.89,1.89,1.88,1.87,1.87,1.86,1.86,1.86,1.85,1.84,1.84,1.83,1.82,1.82,1.81,1.81,1.81,1.8,1.8,1.8,1.79,1.79,1.78,1.77,1.77,1.76,1.76,1.76,1.75,1.75,1.74,1.74,1.74,1.73,1.73,1.72,1.72,1.72,1.71,1.71,1.7,1.69,1.69,1.69,1.68,1.68,1.68,1.67,1.67,1.66,1.66,1.66,1.65,1.65,1.64,1.64,1.64,1.63,1.63,1.63,1.62,1.62,1.61,1.6,1.6,1.6,1.59,1.59,1.59,1.59,1.58,1.58,1.57,1.57,1.57,1.56,1.56,1.55,1.55,1.55,1.55,1.54,1.54,1.54,1.53,1.53,1.52,1.52,1.52,1.51,1.51,1.5,1.5,1.5,1.49,1.49,1.49,1.48,1.48,1.48,1.48,1.47,1.47,1.47,1.46,1.46,1.46,1.45,1.45,1.45,1.44,1.44,1.44,1.44,1.43,1.43,1.43,1.42,1.42,1.42,1.41,1.41,1.41,1.41,1.4,1.4,1.39,1.39,1.39,1.39,1.38,1.38,1.38,1.37,1.37,1.37,1.36,1.36,1.36,1.36,1.36,1.35,1.35,1.35,1.34,1.34,1.34,1.33,1.33,1.33,1.32,1.32,1.32,1.32,1.31,1.31,1.3,1.3,1.3,1.3,1.3,1.29,1.29,1.29,1.29,1.29,1.28,1.28,1.28,1.27,1.27,1.27,1.27,1.26,1.26,1.26,1.26,1.26,1.25,1.25,1.25,1.25,1.24,1.24,1.24,1.23,1.23,1.23,1.23,1.22,1.22,1.22,1.22,1.22,1.21,1.21,1.21,1.2,1.2,1.2,1.2,1.2,1.19,1.19,1.19,1.18,1.18,1.18,1.18,1.18,1.17,1.17,1.17,1.17,1.16,1.16,1.16,1.15,1.15,1.15,1.15,1.14,1.14,1.14,1.14,1.14,1.13,1.13,1.13,1.13,1.13,1.13,1.12,1.12,1.12,1.12,1.11,1.11,1.11,1.1,1.1,1.1,1.1,1.09,1.09,1.09,1.09,1.08,1.08,1.08,1.08,1.08,1.07,1.07,1.07,1.07,1.07,1.07,1.06,1.06,1.06,1.06,1.06,1.05,1.05,1.05,1.05,1.05,1.04,1.04,1.04,1.04,1.04,1.03,1.03,1.03,1.03,1.03,1.02,1.02,1.02,1.02,1.01,1.01,1.01,1.01,1.01,1.0,1.0,1.0,1.0,1.0,0.99,0.99,0.99,0.99,0.98,0.98,0.98,0.98,0.98,0.97,0.97,0.97,0.97,0.97,0.97,0.97,0.96,0.96,0.96,0.96,0.96,0.95,0.95,0.95,0.94,0.94,0.94,0.94,0.94,0.94,0.93,0.93,0.93,0.93,0.93,0.93,0.92,0.92,0.92,0.92,0.91,0.91,0.91,0.91,0.91,0.91,0.9,0.9,0.9,0.9,0.9,0.9,0.9,0.89,0.89,0.89,0.89,0.89,0.89,0.88,0.88,0.88,0.88,0.88,0.88,0.88,0.87,0.87,0.87,0.87,0.87,0.86,0.86,0.86,0.86,0.86,0.85,0.85,0.85,0.85,0.85,0.85,0.84,0.84,0.84,0.84,0.84,0.83,0.83,0.83,0.83,0.83,0.82,0.82,0.82,0.82,0.82,0.82,0.82,0.81,0.81,0.81,0.81,0.81,0.81,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.79,0.79,0.79,0.79,0.79,0.79,0.78,0.78,0.78,0.78,0.78,0.78,0.77,0.77,0.77,0.77,0.77,0.77,0.77,0.76,0.76,0.76,0.76,0.76,0.76,0.75,0.75,0.75,0.75,0.75,0.75,0.74,0.74,0.74,0.74,0.74,0.73,0.73,0.73,0.73,0.73,0.73,0.73,0.73,0.72,0.72,0.72,0.72,0.72,0.72,0.71,0.71,0.71,0.71,0.71,0.71,0.71,0.7,0.7,0.7,0.7,0.7,0.7,0.69,0.69,0.69,0.69,0.69,0.69,0.69,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.67,0.67,0.67,0.67,0.67,0.67,0.67,0.66,0.66,0.66,0.66,0.66,0.66,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.65,0.64,0.64,0.64,0.64,0.64,0.64,0.64,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.63,0.62,0.62,0.62,0.62,0.62,0.62,0.62,0.61,0.61,0.61,0.61,0.61,0.61,0.61,0.61,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.57,0.57,0.57,0.57,0.57,0.57,0.57,0.56,0.56,0.56,0.56,0.56,0.56,0.56,0.56,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.55,0.54,0.54,0.54,0.54,0.54,0.54,0.54,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.53,0.52,0.52,0.52,0.52,0.52,0.52,0.52,0.52,0.51,0.51,0.51,0.51,0.51,0.51,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.49,0.49,0.49,0.49,0.49,0.49,0.49,0.49,0.48,0.48,0.48,0.48,0.48,0.48,0.48,0.48,0.48,0.48,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.47,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.46,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.45,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.43,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.41,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.39,0.38,0.38,0.38,0.38,0.38,0.38,0.38,0.38,0.38,0.38,0.37,0.37,0.37,0.37,0.37,0.37,0.37,0.36,0.36,0.36,0.36,0.36,0.36,0.36,0.36,0.36,0.36,0.35,0.35,0.35,0.35,0.35,0.35,0.35,0.35,0.34,0.34,0.34,0.34,0.34,0.34,0.34,0.34,0.34,0.34,0.33,0.33,0.33,0.33,0.33,0.33,0.33,0.33,0.33,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.31,0.31,0.31,0.31,0.31,0.31,0.31,0.31,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.29,0.29,0.29,0.29,0.29,0.29,0.29,0.29,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.28,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.27,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.26,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.24,0.24,0.24,0.24,0.24,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.23,0.22,0.22,0.22,0.22,0.22,0.22,0.21,0.21,0.21,0.21,0.21,0.2,0.2,0.2,0.2,0.2,0.19,0.19,0.19,0.19,0.18,0.18,0.18,0.18,0.17,0.17,0.17,0.16,0.15,0.15,0.15,0.14,0.12,0.1,0.09]};
+const $=i=>document.getElementById(i);
+const LRS=['2e-6','3.6e-6','6.3e-6','1.1e-5','2e-5','3.6e-5','6.3e-5','1.1e-4','2e-4','3.6e-4','6.3e-4','1.1e-3','2e-3'];
+const COL={LoRA:'var(--lora)',PiSSA:'var(--pissa)'},M=['LoRA','DoRA','Init[AB]','MiLoRA','PiSSA'];
+// slider
+$('bars').innerHTML=M.map((m,i)=>`<div class="n">${m}</div><div><div class="bar" id="b${i}" style="background:${COL[m]||'var(--con2)'}"></div></div><div class="v" id="v${i}"></div>`).join('');
+function draw(i){
+  const best=i===null,v=M.map(m=>best?Math.max(...D.sweep[m]):D.sweep[m][i]);
+  $('lrv').textContent=best?'one each':LRS[i];
+  v.forEach((x,k)=>{$('b'+k).style.width=x*2+'%';$('v'+k).textContent=x.toFixed(1)});
+  const d=v[4]-v[0];
+  $('say').textContent=best?`All five land within ${(Math.max(...v)-Math.min(...v)).toFixed(2)} points of each other.`:
+    Math.max(...v)<20?'Far too high: training falls apart for every method.':
+    Math.abs(d)<.5?'LoRA and PiSSA look about equal here.':
+    d>0?`PiSSA looks ${d.toFixed(1)} points better than LoRA.`:`PiSSA looks ${(-d).toFixed(1)} points worse than LoRA.`;
+}
+$('lr').oninput=e=>draw(+e.target.value);$('best').onclick=()=>draw(null);draw(8);
+// table
+$('tbl').innerHTML=D.ours.map(r=>`<tr><td>${r[0]}</td><td>${LRS[r[1]]}</td><td>${r[2].toFixed(1)}</td><td>${r[3].toFixed(1)}</td><td><b>${r[4].toFixed(2)}</b></td><td>${r[5]}</td></tr>`).join('');
+// generic line chart
+const W=560,H=300,L=38,R=8,T=12,B=30;
+function chart(el,{n,y0,y1,yt,xt,series,dots=[],tip,yf=v=>v,xname}){
+  const X=i=>L+i/(n-1)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B),id='c'+el.id;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H+18}" role="img" aria-label="${el.previousElementSibling.textContent}"><clipPath id="${id}"><rect x="${L}" y="0" width="${W-L}" height="${H-B}"/></clipPath>`+
+   yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${yf(v)}</text>`).join('')+
+   xt.map(([i,t])=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${t}</text>`).join('')+`<text x="${(W+L)/2}" y="${H+14}" text-anchor="middle">${xname}</text>`+
+   `<g clip-path="url(#${id})">`+series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="${s.w||2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?'stroke-dasharray="1 5"':''} points="${s.y.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`).join('')+'</g>'+
+   dots.map(d=>`<circle cx="${X(d.i)}" cy="${Y(d.v)}" r="6" fill="${d.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')+
+   `<line class="x" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/></svg><div class="tip"></div>`;
+  const svg=el.firstChild,t=el.lastChild,ln=svg.querySelector('.x');
+  svg.onpointermove=svg.onpointerdown=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*(n-1))));
+    ln.setAttribute('x1',X(i));ln.setAttribute('x2',X(i));ln.setAttribute('visibility','visible');t.textContent=tip(i);t.style.display='block';
+    const px=X(i)/W*r.width;t.style.left=(px>r.width/2?px-t.offsetWidth-10:px+10)+'px'};
+  svg.onpointerleave=()=>{t.style.display='none';ln.setAttribute('visibility','hidden')};
+}
+const g='var(--con2)',dc=m=>COL[m]||'var(--mute)';
+chart($('sweep'),{n:13,y0:30,y1:52,yt:[30,35,40,45,50],xt:[0,2,4,6,8,10,12].map(i=>[i,LRS[i]]),xname:'learning rate',
+  series:['DoRA','Init[AB]','MiLoRA','LoRA','PiSSA'].map(m=>({y:D.sweep[m],c:COL[m]||g,w:COL[m]?2.5:1.5})),
+  dots:D.ours.map(r=>({i:r[1],v:r[4],c:dc(r[0])})),
+  tip:i=>`Rate ${LRS[i]}\n`+M.map(m=>{const o=D.ours.find(r=>r[0]===m&&r[1]===i);return `${D.sweep[m][i].toFixed(2)}  ${m}${o?`  (ours ${o[4].toFixed(2)})`:''}`}).join('\n')});
+chart($('loss'),{n:D.loss[0].length,y0:.14,y1:.34,yt:[.15,.2,.25,.3],yf:v=>v.toFixed(2),xt:[0,400,800,1200].map(s=>[s/25,s]),xname:'training step',
+  series:[{y:D.loss[2],c:'var(--lora)'},{y:D.loss[1],c:'var(--pissa)',dash:1,w:3},{y:D.loss[0],c:'var(--pissa)'}],
+  tip:i=>`Steps ${i*25+1} to ${i*25+25}\n${D.loss[0][i].toFixed(3)}  PiSSA at 2e-4\n${D.loss[1][i].toFixed(3)}  PiSSA at 2e-5\n${D.loss[2][i].toFixed(3)}  LoRA at 2e-4`});
+// spectrum
+{
+  const s=D.spec,X=i=>L+i/1023*(W-L-R),Y=v=>T+(6-v)/6*(170-T),area=(a,b,c)=>`<path d="M${X(a)},170 ${s.slice(a,b+1).map((v,k)=>'L'+X(a+k)+','+Y(v)).join(' ')} L${X(b)},170Z" fill="${c}"/>`;
+  $('spec').innerHTML=`<svg viewBox="0 0 ${W} 206" role="img" aria-label="Singular values of a weight matrix, falling quickly from 5.8 to 0.1">`+[0,2,4].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+
+   area(0,127,'var(--pissa)')+area(128,895,'var(--con2)')+area(896,1023,'var(--ink)')+
+   `<text class="s" x="${X(50)}" y="${Y(4.6)}">PiSSA trains these 128</text><text class="s" x="${X(1023)}" y="${Y(1.5)}" text-anchor="end">MiLoRA trains these 128</text><text x="${X(511)}" y="190" text-anchor="middle">1,024 directions, strongest first</text></svg>`;
+}
+// toy valleys: x <- x - lr*c*x
+function toy(){
+  const lr=+$('toy').value;$('toyv').textContent=lr.toFixed(2);
+  const one=(c,name,col)=>{
+    let x=1,p=[[x]];for(let k=0;k<12;k++){x-=lr*c*x;p.push([x]);if(Math.abs(x)>1.6)break}
+    const out=Math.abs(x)>1.6,w=260,h=130,hx=c>1?.5:1,X=v=>w/2+v*80*hx,Y=v=>h-12-v*v*70;
+    const pts=p.filter(q=>Math.abs(q[0])<=1.2),curve=[...Array(41)].map((_,i)=>{const v=-1.25+i/16;return X(v)+','+Y(v)}).join(' ');
+    const msg=out?'Overshoots and flies out':Math.abs(x)<.05?'Reaches the bottom':'Still on its way down';
+    return `<div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${name}: ${msg}"><polyline points="${curve}" fill="none" stroke="var(--con2)" stroke-width="2"/><polyline points="${pts.map(q=>X(q[0])+','+Y(q[0])).join(' ')}" fill="none" stroke="${col}" stroke-width="1" opacity=".6"/>${pts.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[0])}" r="5" fill="${col}" stroke="var(--bg)" stroke-width="1.5"/>`).join('')}</svg><b style="font-size:15px">${name}</b><div style="font-size:14px">${msg}</div></div>`};
+  $('valleys').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${one(1,'Gentle valley (like LoRA)','var(--lora)')}${one(10,'Steep valley (like PiSSA)','var(--pissa)')}</div>`;
+}
+$('toy').oninput=toy;toy();
+}
+</script>
+</body>
+</html>
