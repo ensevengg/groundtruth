@@ -1,0 +1,52 @@
+$ bash scripts/train.sh --model /root/repro/data/qwen3-0.6b-base --model_abbr qwen-3-0.6b --task metamath --peft LoRA --rank 128 --gpus 0 --output_home /tmp/work --output_path /tmp/work/output/LoRA-lr2.0000e-4-s1 --timestamp 20261213-134417 --data /root/repro/data/pissa-dataset --lr 2.0000e-4 --bs 64 --per_bs 16 --trial_id 1 --model_max_length 512
+===========Training==============
+Model: /root/repro/data/qwen3-0.6b-base
+Data: /root/repro/data/pissa-dataset
+Task: metamath:100000
+PEFT: LoRA
+Rank: 128
+Number of train epochs: 1
+Learning rate: 2.0000e-4
+Batch size (global target): 64
+Per-device batch size: 16
+Model max length: 512
+GPUs: 0 (world_size=1)
+Grad Accum Steps: 4
+TOTAL_BATCH_SIZE (effective): 64
+Output Path: /tmp/work/output/LoRA-lr2.0000e-4-s1
+Time stamp: 20261213-134417
+Trial ID: 1
+================================
+[2026-12-13 13:44:20,200] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+df: /root/.triton/autotune: No such file or directory
+Traceback (most recent call last):
+  File "/.uv/.venv/bin/deepspeed", line 3, in <module>
+    from deepspeed.launcher.runner import main
+  File "/.uv/.venv/lib/python3.12/site-packages/deepspeed/__init__.py", line 25, in <module>
+    from . import ops
+  File "/.uv/.venv/lib/python3.12/site-packages/deepspeed/ops/__init__.py", line 15, in <module>
+    from ..git_version_info import compatible_ops as __compatible_ops__
+  File "/.uv/.venv/lib/python3.12/site-packages/deepspeed/git_version_info.py", line 29, in <module>
+    op_compatible = builder.is_compatible()
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/.uv/.venv/lib/python3.12/site-packages/deepspeed/ops/op_builder/fp_quantizer.py", line 35, in is_compatible
+    sys_cuda_major, _ = installed_cuda_version()
+                        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/.uv/.venv/lib/python3.12/site-packages/deepspeed/ops/op_builder/builder.py", line 51, in installed_cuda_version
+    raise MissingCUDAException("CUDA_HOME does not exist, unable to compile CUDA op(s)")
+deepspeed.ops.op_builder.builder.MissingCUDAException: CUDA_HOME does not exist, unable to compile CUDA op(s)
+scripts/train.sh exited 1
+Traceback (most recent call last):
+  File "/pkg/modal/_runtime/container_io_manager.py", line 1000, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 275, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/modal_app.py", line 52, in cell
+    subprocess.run([sys.executable, "run.py", "--method", method, "--lr", lr, "--seed", str(seed),
+  File "/usr/local/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/.uv/.venv/bin/python', 'run.py', '--method', 'LoRA', '--lr', '2.0000e-4', '--seed', '1', '--out', '/vol/runs', '--work', '/tmp/work', '--per-bs', '16']' returned non-zero exit status 1.

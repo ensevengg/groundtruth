@@ -1,0 +1,632 @@
+$ bash scripts/train.sh --model /root/repro/data/qwen3-0.6b-base --model_abbr qwen-3-0.6b --task metamath --peft PiSSA --rank 128 --gpus 0 --output_home /tmp/work --output_path /tmp/work/output/PiSSA-lr2.0000e-4-s1 --timestamp 20261213-135348 --data /root/repro/data/pissa-dataset --lr 2.0000e-4 --bs 64 --per_bs 16 --trial_id 1 --model_max_length 512
+===========Training==============
+Model: /root/repro/data/qwen3-0.6b-base
+Data: /root/repro/data/pissa-dataset
+Task: metamath:100000
+PEFT: PiSSA
+Rank: 128
+Number of train epochs: 1
+Learning rate: 2.0000e-4
+Batch size (global target): 64
+Per-device batch size: 16
+Model max length: 512
+GPUs: 0 (world_size=1)
+Grad Accum Steps: 4
+TOTAL_BATCH_SIZE (effective): 64
+Output Path: /tmp/work/output/PiSSA-lr2.0000e-4-s1
+Time stamp: 20261213-135348
+Trial ID: 1
+================================
+Perform PiSSA initialization…
+Namespace(device='cuda:0', base_model_path='/root/repro/data/qwen3-0.6b-base', output_dir='/tmp/work/output/PiSSA-qwen-3-0.6b-r128', bits='bf16', init_weights='pissa_niter_16', lora_r=128, lora_alpha=128, lora_dropout=0.0, target_modules=['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'])
+[2026-12-13 13:54:10,631] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+df: /root/.triton/autotune: No such file or directory
+[2026-12-13 13:54:11,694] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 13:54:18,607] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-13 13:54:22,959] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 13:54:25,056] [WARNING] [runner.py:220:fetch_hostfile] Unable to find hostfile, will proceed with training with local resources only.
+[2026-12-13 13:54:25,056] [INFO] [runner.py:610:main] cmd = /.uv/.venv/bin/python -u -m deepspeed.launcher.launch --world_info=eyJsb2NhbGhvc3QiOiBbMF19 --master_addr=127.0.0.1 --master_port=16971 --enable_each_rank_log=None train.py --deepspeed configs/ds_config_zero2_no_offload.json --model_name_or_path /tmp/work/output/PiSSA-qwen-3-0.6b-r128 --adapter_name_or_path pissa_init --full_finetune False --bf16 --data_path /root/repro/data/pissa-dataset --sub_task metamath:100000 --dataset_split train --dataset_field instruction output --output_dir /tmp/work/output/PiSSA-lr2.0000e-4-s1 --num_train_epochs 1 --model_max_length 512 --per_device_train_batch_size 16 --gradient_accumulation_steps 4 --learning_rate 2.0000e-4 --save_strategy no --weight_decay 0.0 --warmup_ratio 0.03 --lr_scheduler_type cosine --report_to wandb --trial_id 1 --logging_steps 1
+[2026-12-13 13:54:27,529] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-13 13:54:31,907] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 13:54:33,902] [INFO] [launch.py:146:main] WORLD INFO DICT: {'localhost': [0]}
+[2026-12-13 13:54:33,902] [INFO] [launch.py:152:main] nnodes=1, num_local_procs=1, node_rank=0
+[2026-12-13 13:54:33,902] [INFO] [launch.py:163:main] global_rank_mapping=defaultdict(<class 'list'>, {'localhost': [0]})
+[2026-12-13 13:54:33,902] [INFO] [launch.py:164:main] dist_world_size=1
+[2026-12-13 13:54:33,902] [INFO] [launch.py:168:main] Setting CUDA_VISIBLE_DEVICES=0
+[2026-12-13 13:54:33,904] [INFO] [launch.py:256:main] process 231 spawned with command: ['/.uv/.venv/bin/python', '-u', 'train.py', '--local_rank=0', '--deepspeed', 'configs/ds_config_zero2_no_offload.json', '--model_name_or_path', '/tmp/work/output/PiSSA-qwen-3-0.6b-r128', '--adapter_name_or_path', 'pissa_init', '--full_finetune', 'False', '--bf16', '--data_path', '/root/repro/data/pissa-dataset', '--sub_task', 'metamath:100000', '--dataset_split', 'train', '--dataset_field', 'instruction', 'output', '--output_dir', '/tmp/work/output/PiSSA-lr2.0000e-4-s1', '--num_train_epochs', '1', '--model_max_length', '512', '--per_device_train_batch_size', '16', '--gradient_accumulation_steps', '4', '--learning_rate', '2.0000e-4', '--save_strategy', 'no', '--weight_decay', '0.0', '--warmup_ratio', '0.03', '--lr_scheduler_type', 'cosine', '--report_to', 'wandb', '--trial_id', '1', '--logging_steps', '1']
+[2026-12-13 13:54:41,818] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-13 13:54:44,229] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 13:54:44,253] [INFO] [comm.py:821:init_distributed] cdb=None
+[2026-12-13 13:54:44,253] [INFO] [comm.py:852:init_distributed] Initializing TorchBackend in DeepSpeed with backend nccl
+===== Seed everything with seed:1 =====
+trainable params: 80,740,352 || all params: 676,790,272 || trainable%: 11.9299
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 395000 examples [00:03, 102687.22 examples/s]
+Generating train split: 395000 examples [00:03, 102662.65 examples/s]
+
+Generating test split: 0 examples [00:00, ? examples/s]
+Generating test split: 6319 examples [00:00, 171078.39 examples/s]
+/root/repro/data/pissa-dataset/metamath:100000/100000
+----------------------------------------------------------------------------------------------------
+instruction:    Gracie and Joe are choosing numbers on the complex plane. Joe chooses the point $1+2i$. Gracie chooses $-1+i$. How far apart are Gracie and Joe's points?
+----------------------------------------------------------------------------------------------------
+input:  
+----------------------------------------------------------------------------------------------------
+output: The distance between two points $(x_1,y_1)$ and $(x_2,y_2)$ in the complex plane is given by the formula $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$.
+In this case, Joe's point is $(1,2)$ and Gracie's point is $(-1,1)$.
+So the distance between their points is $\sqrt{((-1)-(1))^2+((1)-(2))^2}=\sqrt{(-2)^2+(-1)^2}=\sqrt{4+1}=\sqrt{5}$.
+Therefore, Gracie and Joe's points are $\boxed{\sqrt{5}}$ units apart.
+The answer is: \sqrt{5}
+----------------------------------------------------------------------------------------------------
+type:   MATH_AnsAug
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Running tokenizer on train dataset (num_proc=32):   0%|          | 0/100000 [00:00<?, ? examples/s]
+Running tokenizer on train dataset (num_proc=32):   3%|▎         | 3000/100000 [00:06<03:32, 456.34 examples/s]
+Running tokenizer on train dataset (num_proc=32):   9%|▉         | 9000/100000 [00:06<00:53, 1692.08 examples/s]
+Running tokenizer on train dataset (num_proc=32):  12%|█▏        | 12250/100000 [00:06<00:34, 2529.26 examples/s]
+Running tokenizer on train dataset (num_proc=32):  16%|█▌        | 15500/100000 [00:07<00:26, 3240.26 examples/s]
+Running tokenizer on train dataset (num_proc=32):  19%|█▊        | 18625/100000 [00:07<00:18, 4362.55 examples/s]
+Running tokenizer on train dataset (num_proc=32):  25%|██▍       | 24750/100000 [00:07<00:10, 7424.08 examples/s]
+Running tokenizer on train dataset (num_proc=32):  28%|██▊       | 28125/100000 [00:07<00:08, 8598.38 examples/s]
+Running tokenizer on train dataset (num_proc=32):  31%|███       | 31125/100000 [00:08<00:08, 8039.26 examples/s]
+Running tokenizer on train dataset (num_proc=32):  34%|███▍      | 34250/100000 [00:08<00:07, 8465.02 examples/s]
+Running tokenizer on train dataset (num_proc=32):  40%|████      | 40250/100000 [00:08<00:04, 13406.43 examples/s]
+Running tokenizer on train dataset (num_proc=32):  44%|████▎     | 43500/100000 [00:08<00:03, 15414.47 examples/s]
+Running tokenizer on train dataset (num_proc=32):  47%|████▋     | 46750/100000 [00:09<00:03, 15807.48 examples/s]
+Running tokenizer on train dataset (num_proc=32):  50%|████▉     | 49875/100000 [00:09<00:03, 14287.54 examples/s]
+Running tokenizer on train dataset (num_proc=32):  53%|█████▎    | 53000/100000 [00:09<00:02, 16540.86 examples/s]
+Running tokenizer on train dataset (num_proc=32):  56%|█████▌    | 56125/100000 [00:09<00:02, 18783.36 examples/s]
+Running tokenizer on train dataset (num_proc=32):  59%|█████▉    | 59250/100000 [00:09<00:01, 20499.50 examples/s]
+Running tokenizer on train dataset (num_proc=32):  62%|██████▏   | 62375/100000 [00:09<00:01, 21771.65 examples/s]
+Running tokenizer on train dataset (num_proc=32):  68%|██████▊   | 68500/100000 [00:10<00:01, 28831.04 examples/s]
+Running tokenizer on train dataset (num_proc=32):  72%|███████▏  | 71750/100000 [00:10<00:01, 23429.62 examples/s]
+Running tokenizer on train dataset (num_proc=32):  75%|███████▍  | 74875/100000 [00:10<00:01, 22480.45 examples/s]
+Running tokenizer on train dataset (num_proc=32):  78%|███████▊  | 78000/100000 [00:10<00:01, 15770.87 examples/s]
+Running tokenizer on train dataset (num_proc=32):  84%|████████▍ | 84125/100000 [00:10<00:00, 22824.29 examples/s]
+Running tokenizer on train dataset (num_proc=32):  87%|████████▋ | 87375/100000 [00:10<00:00, 23854.38 examples/s]
+Running tokenizer on train dataset (num_proc=32):  94%|█████████▎| 93500/100000 [00:11<00:00, 29844.76 examples/s]
+Running tokenizer on train dataset (num_proc=32): 100%|█████████▉| 99750/100000 [00:11<00:00, 26153.81 examples/s]
+Running tokenizer on train dataset (num_proc=32): 100%|██████████| 100000/100000 [00:12<00:00, 8124.22 examples/s]
+PeftModel(
+  (base_model): LoraModel(
+    (model): Qwen3ForCausalLM(
+      (model): Qwen3Model(
+        (embed_tokens): Embedding(151936, 1024)
+        (layers): ModuleList(
+          (0-27): 28 x Qwen3DecoderLayer(
+            (self_attn): Qwen3Attention(
+              (q_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=2048, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=2048, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (k_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (v_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (o_proj): lora.Linear(
+                (base_layer): Linear(in_features=2048, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2048, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (q_norm): Qwen3RMSNorm((128,), eps=1e-06)
+              (k_norm): Qwen3RMSNorm((128,), eps=1e-06)
+            )
+            (mlp): Qwen3MLP(
+              (gate_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=3072, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=3072, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (up_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=3072, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=3072, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (down_proj): lora.Linear(
+                (base_layer): Linear(in_features=3072, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=3072, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (act_fn): SiLU()
+            )
+            (input_layernorm): Qwen3RMSNorm((1024,), eps=1e-06)
+            (post_attention_layernorm): Qwen3RMSNorm((1024,), eps=1e-06)
+          )
+        )
+        (norm): Qwen3RMSNorm((1024,), eps=1e-06)
+        (rotary_emb): Qwen3RotaryEmbedding()
+      )
+      (lm_head): Linear(in_features=1024, out_features=151936, bias=False)
+    )
+  )
+)
+/root/repro/third_party/lr-matters-lora/run-lora/train.py:427: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(model=model, tokenizer=tokenizer, args=script_args, **data_module)
+Detected kernel version 4.19.0, which is below the recommended minimum of 5.5.0; this can cause the process to hang. It is recommended to upgrade the kernel to the minimum version or higher.
+[WARNING|trainer.py:985] 2026-12-13 13:55:05,447 >> The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 4. Using DeepSpeed's value.
+
+  0%|          | 0/1563 [00:00<?, ?it/s]
+  0%|          | 1/1563 [00:02<1:10:59,  2.73s/it]
+                                                  
+{'loss': 0.429, 'grad_norm': 8.420853614807129, 'learning_rate': 0.0, 'epoch': 0.0}
+
+  0%|          | 1/1563 [00:02<1:10:59,  2.73s/it]
+  0%|          | 2/1563 [00:04<55:04,  2.12s/it]  
+                                                
+{'loss': 0.4155, 'grad_norm': 8.619378089904785, 'learning_rate': 4.255319148936171e-06, 'epoch': 0.0}
+
+  0%|          | 2/1563 [00:04<55:04,  2.12s/it]
+  0%|          | 3/1563 [00:06<49:00,  1.88s/it]
+                                                
+{'loss': 0.4462, 'grad_norm': 8.843565940856934, 'learning_rate': 8.510638297872341e-06, 'epoch': 0.0}
+
+  0%|          | 3/1563 [00:06<49:00,  1.88s/it]
+  0%|          | 4/1563 [00:07<47:50,  1.84s/it]
+                                                
+{'loss': 0.4202, 'grad_norm': 6.915455341339111, 'learning_rate': 1.2765957446808511e-05, 'epoch': 0.0}
+
+  0%|          | 4/1563 [00:07<47:50,  1.84s/it]
+  0%|          | 5/1563 [00:09<45:47,  1.76s/it]
+                                                
+{'loss': 0.3307, 'grad_norm': 5.852689266204834, 'learning_rate': 1.7021276595744682e-05, 'epoch': 0.0}
+
+  0%|          | 5/1563 [00:09<45:47,  1.76s/it]
+  0%|          | 6/1563 [00:11<45:29,  1.75s/it]
+                                                
+{'loss': 0.2763, 'grad_norm': 3.743746519088745, 'learning_rate': 2.1276595744680852e-05, 'epoch': 0.0}
+
+  0%|          | 6/1563 [00:11<45:29,  1.75s/it]
+  0%|          | 7/1563 [00:12<46:11,  1.78s/it]
+                                                
+{'loss': 0.2085, 'grad_norm': 2.4112000465393066, 'learning_rate': 2.5531914893617022e-05, 'epoch': 0.0}
+
+  0%|          | 7/1563 [00:12<46:11,  1.78s/it]
+  1%|          | 8/1563 [00:14<45:46,  1.77s/it]
+                                                
+{'loss': 0.2368, 'grad_norm': 2.2861595153808594, 'learning_rate': 2.9787234042553192e-05, 'epoch': 0.01}
+
+  1%|          | 8/1563 [00:14<45:46,  1.77s/it]
+  1%|          | 9/1563 [00:16<46:32,  1.80s/it]
+                                                
+{'loss': 0.2342, 'grad_norm': 1.7565646171569824, 'learning_rate': 3.4042553191489365e-05, 'epoch': 0.01}
+
+  1%|          | 9/1563 [00:16<46:32,  1.80s/it]
+  1%|          | 10/1563 [00:18<47:27,  1.83s/it]
+                                                 
+{'loss': 0.1979, 'grad_norm': 1.8767929077148438, 'learning_rate': 3.829787234042553e-05, 'epoch': 0.01}
+
+  1%|          | 10/1563 [00:18<47:27,  1.83s/it]
+  1%|          | 11/1563 [00:20<47:52,  1.85s/it]
+                                                 
+{'loss': 0.22, 'grad_norm': 1.4582303762435913, 'learning_rate': 4.2553191489361704e-05, 'epoch': 0.01}
+
+  1%|          | 11/1563 [00:20<47:52,  1.85s/it]
+  1%|          | 12/1563 [00:22<47:45,  1.85s/it]
+                                                 
+{'loss': 0.203, 'grad_norm': 1.2069122791290283, 'learning_rate': 4.680851063829788e-05, 'epoch': 0.01}
+
+  1%|          | 12/1563 [00:22<47:45,  1.85s/it]
+  1%|          | 13/1563 [00:23<47:00,  1.82s/it]
+                                                 
+{'loss': 0.2071, 'grad_norm': 1.2253674268722534, 'learning_rate': 5.1063829787234044e-05, 'epoch': 0.01}
+
+  1%|          | 13/1563 [00:23<47:00,  1.82s/it]
+  1%|          | 14/1563 [00:25<46:34,  1.80s/it]
+                                                 
+{'loss': 0.204, 'grad_norm': 1.4695158004760742, 'learning_rate': 5.531914893617022e-05, 'epoch': 0.01}
+
+  1%|          | 14/1563 [00:25<46:34,  1.80s/it]
+  1%|          | 15/1563 [00:27<46:11,  1.79s/it]
+                                                 
+{'loss': 0.2279, 'grad_norm': 1.304260015487671, 'learning_rate': 5.9574468085106384e-05, 'epoch': 0.01}
+
+  1%|          | 15/1563 [00:27<46:11,  1.79s/it]
+  1%|          | 16/1563 [00:29<46:07,  1.79s/it]
+                                                 
+{'loss': 0.2237, 'grad_norm': 1.2686606645584106, 'learning_rate': 6.382978723404256e-05, 'epoch': 0.01}
+
+  1%|          | 16/1563 [00:29<46:07,  1.79s/it]
+  1%|          | 17/1563 [00:31<46:30,  1.80s/it]
+                                                 
+{'loss': 0.2094, 'grad_norm': 1.2877767086029053, 'learning_rate': 6.808510638297873e-05, 'epoch': 0.01}
+
+  1%|          | 17/1563 [00:31<46:30,  1.80s/it]
+  1%|          | 18/1563 [00:32<45:29,  1.77s/it]
+                                                 
+{'loss': 0.2189, 'grad_norm': 1.3881059885025024, 'learning_rate': 7.23404255319149e-05, 'epoch': 0.01}
+
+  1%|          | 18/1563 [00:32<45:29,  1.77s/it]
+  1%|          | 19/1563 [00:34<46:32,  1.81s/it]
+                                                 
+{'loss': 0.2184, 'grad_norm': 1.1975406408309937, 'learning_rate': 7.659574468085106e-05, 'epoch': 0.01}
+
+  1%|          | 19/1563 [00:34<46:32,  1.81s/it]
+  1%|▏         | 20/1563 [00:36<46:30,  1.81s/it]
+                                                 
+{'loss': 0.2102, 'grad_norm': 1.388148307800293, 'learning_rate': 8.085106382978723e-05, 'epoch': 0.01}
+
+  1%|▏         | 20/1563 [00:36<46:30,  1.81s/it]
+  1%|▏         | 21/1563 [00:38<46:15,  1.80s/it]
+                                                 
+{'loss': 0.2097, 'grad_norm': 1.3188027143478394, 'learning_rate': 8.510638297872341e-05, 'epoch': 0.01}
+
+  1%|▏         | 21/1563 [00:38<46:15,  1.80s/it]
+  1%|▏         | 22/1563 [00:40<45:32,  1.77s/it]
+                                                 
+{'loss': 0.228, 'grad_norm': 1.3457958698272705, 'learning_rate': 8.936170212765958e-05, 'epoch': 0.01}
+
+  1%|▏         | 22/1563 [00:40<45:32,  1.77s/it]
+  1%|▏         | 23/1563 [00:41<45:35,  1.78s/it]
+                                                 
+{'loss': 0.2047, 'grad_norm': 1.1610252857208252, 'learning_rate': 9.361702127659576e-05, 'epoch': 0.01}
+
+  1%|▏         | 23/1563 [00:41<45:35,  1.78s/it]
+  2%|▏         | 24/1563 [00:43<46:18,  1.81s/it]
+                                                 
+{'loss': 0.2183, 'grad_norm': 1.1699025630950928, 'learning_rate': 9.787234042553192e-05, 'epoch': 0.02}
+
+  2%|▏         | 24/1563 [00:43<46:18,  1.81s/it]
+  2%|▏         | 25/1563 [00:45<44:53,  1.75s/it]
+                                                 
+{'loss': 0.2266, 'grad_norm': 1.3092349767684937, 'learning_rate': 0.00010212765957446809, 'epoch': 0.02}
+
+  2%|▏         | 25/1563 [00:45<44:53,  1.75s/it]
+  2%|▏         | 26/1563 [00:47<45:19,  1.77s/it]
+                                                 
+{'loss': 0.1952, 'grad_norm': 1.1325063705444336, 'learning_rate': 0.00010638297872340425, 'epoch': 0.02}
+
+  2%|▏         | 26/1563 [00:47<45:19,  1.77s/it]
+  2%|▏         | 27/1563 [00:49<46:21,  1.81s/it]
+                                                 
+{'loss': 0.2298, 'grad_norm': 1.1075472831726074, 'learning_rate': 0.00011063829787234043, 'epoch': 0.02}
+
+  2%|▏         | 27/1563 [00:49<46:21,  1.81s/it]
+  2%|▏         | 28/1563 [00:50<47:03,  1.84s/it]
+                                                 
+{'loss': 0.2302, 'grad_norm': 1.3555954694747925, 'learning_rate': 0.00011489361702127661, 'epoch': 0.02}
+
+  2%|▏         | 28/1563 [00:50<47:03,  1.84s/it]
+  2%|▏         | 29/1563 [00:52<44:20,  1.73s/it]
+                                                 
+{'loss': 0.247, 'grad_norm': 1.3098095655441284, 'learning_rate': 0.00011914893617021277, 'epoch': 0.02}
+
+  2%|▏         | 29/1563 [00:52<44:20,  1.73s/it]
+  2%|▏         | 30/1563 [00:54<45:11,  1.77s/it]
+                                                 
+{'loss': 0.2381, 'grad_norm': 1.2854522466659546, 'learning_rate': 0.00012340425531914893, 'epoch': 0.02}
+
+  2%|▏         | 30/1563 [00:54<45:11,  1.77s/it]
+  2%|▏         | 31/1563 [00:56<45:39,  1.79s/it]
+                                                 
+{'loss': 0.2675, 'grad_norm': 1.4432889223098755, 'learning_rate': 0.00012765957446808513, 'epoch': 0.02}
+
+  2%|▏         | 31/1563 [00:56<45:39,  1.79s/it]
+  2%|▏         | 32/1563 [00:57<45:32,  1.79s/it]
+                                                 
+{'loss': 0.2069, 'grad_norm': 1.09806227684021, 'learning_rate': 0.00013191489361702127, 'epoch': 0.02}
+
+  2%|▏         | 32/1563 [00:57<45:32,  1.79s/it]
+  2%|▏         | 33/1563 [00:59<46:28,  1.82s/it]
+                                                 
+{'loss': 0.2478, 'grad_norm': 1.1898754835128784, 'learning_rate': 0.00013617021276595746, 'epoch': 0.02}
+
+  2%|▏         | 33/1563 [00:59<46:28,  1.82s/it]
+  2%|▏         | 34/1563 [01:01<47:12,  1.85s/it]
+                                                 
+{'loss': 0.2334, 'grad_norm': 1.075191855430603, 'learning_rate': 0.00014042553191489363, 'epoch': 0.02}
+
+  2%|▏         | 34/1563 [01:01<47:12,  1.85s/it]
+  2%|▏         | 35/1563 [01:03<46:39,  1.83s/it]
+                                                 
+{'loss': 0.2503, 'grad_norm': 1.1323951482772827, 'learning_rate': 0.0001446808510638298, 'epoch': 0.02}
+
+  2%|▏         | 35/1563 [01:03<46:39,  1.83s/it]
+  2%|▏         | 36/1563 [01:05<46:21,  1.82s/it]
+                                                 
+{'loss': 0.2465, 'grad_norm': 1.1015933752059937, 'learning_rate': 0.00014893617021276596, 'epoch': 0.02}
+
+  2%|▏         | 36/1563 [01:05<46:21,  1.82s/it]
+  2%|▏         | 37/1563 [01:06<45:13,  1.78s/it]
+                                                 
+{'loss': 0.2087, 'grad_norm': 1.1708327531814575, 'learning_rate': 0.00015319148936170213, 'epoch': 0.02}
+
+  2%|▏         | 37/1563 [01:06<45:13,  1.78s/it]
+  2%|▏         | 38/1563 [01:08<45:38,  1.80s/it]
+                                                 
+{'loss': 0.2384, 'grad_norm': 1.2418609857559204, 'learning_rate': 0.00015744680851063832, 'epoch': 0.02}
+
+  2%|▏         | 38/1563 [01:08<45:38,  1.80s/it]
+  2%|▏         | 39/1563 [01:10<45:02,  1.77s/it]
+                                                 
+{'loss': 0.2639, 'grad_norm': 1.252586007118225, 'learning_rate': 0.00016170212765957446, 'epoch': 0.02}
+
+  2%|▏         | 39/1563 [01:10<45:02,  1.77s/it]
+  3%|▎         | 40/1563 [01:12<45:45,  1.80s/it]
+                                                 
+{'loss': 0.2463, 'grad_norm': 1.304809331893921, 'learning_rate': 0.00016595744680851065, 'epoch': 0.03}
+
+  3%|▎         | 40/1563 [01:12<45:45,  1.80s/it]
+  3%|▎         | 41/1563 [01:14<45:43,  1.80s/it]
+                                                 
+{'loss': 0.2556, 'grad_norm': 1.155657410621643, 'learning_rate': 0.00017021276595744682, 'epoch': 0.03}
+
+  3%|▎         | 41/1563 [01:14<45:43,  1.80s/it]
+  3%|▎         | 42/1563 [01:16<46:06,  1.82s/it]
+                                                 
+{'loss': 0.2429, 'grad_norm': 1.2765480279922485, 'learning_rate': 0.00017446808510638298, 'epoch': 0.03}
+
+  3%|▎         | 42/1563 [01:16<46:06,  1.82s/it]
+  3%|▎         | 43/1563 [01:17<45:56,  1.81s/it]
+                                                 
+{'loss': 0.2784, 'grad_norm': 1.3111761808395386, 'learning_rate': 0.00017872340425531915, 'epoch': 0.03}
+
+  3%|▎         | 43/1563 [01:17<45:56,  1.81s/it]
+  3%|▎         | 44/1563 [01:19<45:55,  1.81s/it]
+                                                 
+{'loss': 0.2775, 'grad_norm': 1.186055064201355, 'learning_rate': 0.00018297872340425532, 'epoch': 0.03}
+
+  3%|▎         | 44/1563 [01:19<45:55,  1.81s/it]
+  3%|▎         | 45/1563 [01:21<44:54,  1.78s/it]
+                                                 
+{'loss': 0.2664, 'grad_norm': 1.1850433349609375, 'learning_rate': 0.0001872340425531915, 'epoch': 0.03}
+
+  3%|▎         | 45/1563 [01:21<44:54,  1.78s/it]
+  3%|▎         | 46/1563 [01:23<44:24,  1.76s/it]
+                                                 
+{'loss': 0.2428, 'grad_norm': 1.0704823732376099, 'learning_rate': 0.00019148936170212768, 'epoch': 0.03}
+
+  3%|▎         | 46/1563 [01:23<44:24,  1.76s/it]
+  3%|▎         | 47/1563 [01:24<44:30,  1.76s/it]
+                                                 
+{'loss': 0.2628, 'grad_norm': 1.2355525493621826, 'learning_rate': 0.00019574468085106384, 'epoch': 0.03}
+
+  3%|▎         | 47/1563 [01:24<44:30,  1.76s/it]
+  3%|▎         | 48/1563 [01:26<44:35,  1.77s/it]
+                                                 
+{'loss': 0.2542, 'grad_norm': 1.1049996614456177, 'learning_rate': 0.0002, 'epoch': 0.03}
+
+  3%|▎         | 48/1563 [01:26<44:35,  1.77s/it]
+  3%|▎         | 49/1563 [01:28<44:07,  1.75s/it]
+                                                 
+{'loss': 0.2528, 'grad_norm': 1.1966534852981567, 'learning_rate': 0.00019999978528064609, 'epoch': 0.03}
+
+  3%|▎         | 49/1563 [01:28<44:07,  1.75s/it]
+  3%|▎         | 50/1563 [01:30<45:16,  1.80s/it]
+                                                 
+{'loss': 0.2719, 'grad_norm': 1.1109600067138672, 'learning_rate': 0.00019999914112350643, 'epoch': 0.03}
+
+  3%|▎         | 50/1563 [01:30<45:16,  1.80s/it]
+  3%|▎         | 51/1563 [01:32<45:40,  1.81s/it]
+                                                 
+{'loss': 0.2716, 'grad_norm': 1.1078062057495117, 'learning_rate': 0.0001999980675313473, 'epoch': 0.03}
+
+  3%|▎         | 51/1563 [01:32<45:40,  1.81s/it]
+  3%|▎         | 52/1563 [01:33<43:50,  1.74s/it]
+                                                 
+{'loss': 0.2546, 'grad_norm': 1.0950522422790527, 'learning_rate': 0.00019999656450877908, 'epoch': 0.03}
+
+  3%|▎         | 52/1563 [01:33<43:50,  1.74s/it]
+  3%|▎         | 53/1563 [01:35<43:15,  1.72s/it]
+                                                 
+{'loss': 0.275, 'grad_norm': 1.1142992973327637, 'learning_rate': 0.00019999463206225637, 'epoch': 0.03}
+
+  3%|▎         | 53/1563 [01:35<43:15,  1.72s/it]
+  3%|▎         | 54/1563 [01:37<43:48,  1.74s/it]
+                                                 
+{'loss': 0.2288, 'grad_norm': 1.163270115852356, 'learning_rate': 0.00019999227020007783, 'epoch': 0.03}
+
+  3%|▎         | 54/1563 [01:37<43:48,  1.74s/it]
+  4%|▎         | 55/1563 [01:38<43:28,  1.73s/it]
+                                                 
+{'loss': 0.2857, 'grad_norm': 1.2201683521270752, 'learning_rate': 0.00019998947893238618, 'epoch': 0.04}
+
+  4%|▎         | 55/1563 [01:38<43:28,  1.73s/it]
+  4%|▎         | 56/1563 [01:40<44:22,  1.77s/it]
+                                                 
+{'loss': 0.2498, 'grad_norm': 1.0318905115127563, 'learning_rate': 0.00019998625827116827, 'epoch': 0.04}
+
+  4%|▎         | 56/1563 [01:40<44:22,  1.77s/it]
+  4%|▎         | 57/1563 [01:42<44:28,  1.77s/it]
+                                                 
+{'loss': 0.2509, 'grad_norm': 2.7205986976623535, 'learning_rate': 0.00019998260823025481, 'epoch': 0.04}
+
+  4%|▎         | 57/1563 [01:42<44:28,  1.77s/it]
+  4%|▎         | 58/1563 [01:44<44:13,  1.76s/it]
+                                                 
+{'loss': 0.3175, 'grad_norm': 1.223988652229309, 'learning_rate': 0.00019997852882532052, 'epoch': 0.04}
+
+  4%|▎         | 58/1563 [01:44<44:13,  1.76s/it]
+  4%|▍         | 59/1563 [01:46<44:34,  1.78s/it]
+                                                 
+{'loss': 0.2598, 'grad_norm': 1.121079921722412, 'learning_rate': 0.00019997402007388394, 'epoch': 0.04}
+
+  4%|▍         | 59/1563 [01:46<44:34,  1.78s/it]
+  4%|▍         | 60/1563 [01:47<45:05,  1.80s/it]
+                                                 
+{'loss': 0.266, 'grad_norm': 1.15898597240448, 'learning_rate': 0.00019996908199530736, 'epoch': 0.04}
+
+  4%|▍         | 60/1563 [01:47<45:05,  1.80s/it]
+  4%|▍         | 61/1563 [01:49<45:09,  1.80s/it]
+                                                 
+{'loss': 0.2558, 'grad_norm': 1.1307576894760132, 'learning_rate': 0.00019996371461079683, 'epoch': 0.04}
+
+  4%|▍         | 61/1563 [01:49<45:09,  1.80s/it]
+  4%|▍         | 62/1563 [01:51<45:06,  1.80s/it]
+                                                 
+{'loss': 0.2946, 'grad_norm': 1.2333117723464966, 'learning_rate': 0.000199957917943402, 'epoch': 0.04}
+
+  4%|▍         | 62/1563 [01:51<45:06,  1.80s/it]
+  4%|▍         | 63/1563 [01:53<45:58,  1.84s/it]
+                                                 
+{'loss': 0.3082, 'grad_norm': 1.2609236240386963, 'learning_rate': 0.00019995169201801597, 'epoch': 0.04}
+
+  4%|▍         | 63/1563 [01:53<45:58,  1.84s/it]
+  4%|▍         | 64/1563 [01:55<46:15,  1.85s/it]
+                                                 
+{'loss': 0.2539, 'grad_norm': 0.9328960180282593, 'learning_rate': 0.00019994503686137524, 'epoch': 0.04}
+
+  4%|▍         | 64/1563 [01:55<46:15,  1.85s/it]
+  4%|▍         | 65/1563 [01:57<45:20,  1.82s/it]
+                                                 
+{'loss': 0.2679, 'grad_norm': 1.1452620029449463, 'learning_rate': 0.00019993795250205972, 'epoch': 0.04}
+
+  4%|▍         | 65/1563 [01:57<45:20,  1.82s/it]
+  4%|▍         | 66/1563 [01:58<44:20,  1.78s/it]
+                                                 
+{'loss': 0.2782, 'grad_norm': 1.028137445449829, 'learning_rate': 0.0001999304389704923, 'epoch': 0.04}
+
+  4%|▍         | 66/1563 [01:58<44:20,  1.78s/it]
+  4%|▍         | 67/1563 [02:00<44:40,  1.79s/it]
+                                                 
+{'loss': 0.2885, 'grad_norm': 1.0193376541137695, 'learning_rate': 0.00019992249629893907, 'epoch': 0.04}
+
+  4%|▍         | 67/1563 [02:00<44:40,  1.79s/it]
+  4%|▍         | 68/1563 [02:02<44:13,  1.77s/it]
+                                                 
+{'loss': 0.2745, 'grad_norm': 1.1057056188583374, 'learning_rate': 0.0001999141245215089, 'epoch': 0.04}
+
+  4%|▍         | 68/1563 [02:02<44:13,  1.77s/it]
+  4%|▍         | 69/1563 [02:04<44:07,  1.77s/it]
+                                                 
+{'loss': 0.2647, 'grad_norm': 0.9741625785827637, 'learning_rate': 0.0001999053236741534, 'epoch': 0.04}
+
+  4%|▍         | 69/1563 [02:04<44:07,  1.77s/it]
+  4%|▍         | 70/1563 [02:05<43:11,  1.74s/it]
+                                                 
+{'loss': 0.2442, 'grad_norm': 1.0577436685562134, 'learning_rate': 0.00019989609379466688, 'epoch': 0.04}
+
+  4%|▍         | 70/1563 [02:05<43:11,  1.74s/it]
+  5%|▍         | 71/1563 [02:07<44:31,  1.79s/it]
+                                                 
+{'loss': 0.2373, 'grad_norm': 0.9627936482429504, 'learning_rate': 0.000199886434922686, 'epoch': 0.05}
+
+  5%|▍         | 71/1563 [02:07<44:31,  1.79s/it]
+  5%|▍         | 72/1563 [02:09<43:22,  1.75s/it]
+                                                 
+{'loss': 0.2466, 'grad_norm': 1.062069296836853, 'learning_rate': 0.0001998763470996897, 'epoch': 0.05}
+
+  5%|▍         | 72/1563 [02:09<43:22,  1.75s/it]
+  5%|▍         | 73/1563 [02:11<43:43,  1.76s/it]
+                                                 
+{'loss': 0.2814, 'grad_norm': 1.0240082740783691, 'learning_rate': 0.00019986583036899896, 'epoch': 0.05}
+
+  5%|▍         | 73/1563 [02:11<43:43,  1.76s/it]
+  5%|▍         | 74/1563 [02:12<42:45,  1.72s/it]
+                                                 
+{'loss': 0.2508, 'grad_norm': 0.964655876159668, 'learning_rate': 0.00019985488477577672, 'epoch': 0.05}
+
+  5%|▍         | 74/1563 [02:12<42:45,  1.72s/it]
+  5%|▍         | 75/1563 [02:14<42:07,  1.70s/it]
+                                                 
+{'loss': 0.2438, 'grad_norm': 1.0209884643554688, 'learning_rate': 0.0001998435103670276, 'epoch': 0.05}
+
+  5%|▍         | 75/1563 [02:14<42:07,  1.70s/it]
+  5%|▍         | 76/1563 [02:15<41:25,  1.67s/it]
+                                                 
+{'loss': 0.2571, 'grad_norm': 1.0114659070968628, 'learning_rate': 0.00019983170719159769, 'epoch': 0.05}
+
+  5%|▍         | 76/1563 [02:15<41:25,  1.67s/it]
+  5%|▍         | 77/1563 [02:17<42:56,  1.73s/it]
+                                                 
+{'loss': 0.2825, 'grad_norm': 1.031860113143921, 'learning_rate': 0.0001998194753001744, 'epoch': 0.05}
+
+  5%|▍         | 77/1563 [02:17<42:56,  1.73s/it]
+  5%|▍         | 78/1563 [02:19<44:02,  1.78s/it]
+                                                 
+{'loss': 0.3085, 'grad_norm': 1.0745017528533936, 'learning_rate': 0.00019980681474528623, 'epoch': 0.05}
+
+  5%|▍         | 78/1563 [02:19<44:02,  1.78s/it]
+  5%|▌         | 79/1563 [02:21<44:45,  1.81s/it]
+                                                 
+{'loss': 0.2328, 'grad_norm': 0.9771338701248169, 'learning_rate': 0.00019979372558130248, 'epoch': 0.05}
+
+  5%|▌         | 79/1563 [02:21<44:45,  1.81s/it]
+  5%|▌         | 80/1563 [02:23<44:45,  1.81s/it]
+                                                 
+{'loss': 0.2408, 'grad_norm': 0.897765040397644, 'learning_rate': 0.00019978020786443312, 'epoch': 0.05}
+
+  5%|▌         | 80/1563 [02:23<44:45,  1.81s/it]
+  5%|▌         | 81/1563 [02:25<44:16,  1.79s/it]
+                                                 
+{'loss': 0.2585, 'grad_norm': 0.9851351976394653, 'learning_rate': 0.0001997662616527284, 'epoch': 0.05}
+

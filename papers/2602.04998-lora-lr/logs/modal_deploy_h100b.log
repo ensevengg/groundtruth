@@ -1,0 +1,18 @@
+✓ Created objects.
+├── ✓ Uploaded 
+│   ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/modal_app
+│   .py
+├── ✓ Uploaded 
+│   ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/run.py
+├── ✓ Uploaded 
+│   ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/setup_ups
+│   tream.sh
+├── ✓ Uploaded 
+│   ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/download.
+│   py
+├── ✓ Created Function cell.
+└── ✓ Created Function collect.
+✓ App deployed in 6.363s! 🎉
+
+View Deployment: 
+https://modal.com/apps/<workspace>/main/deployed/repro-2602-04998-lora-lr-h100b

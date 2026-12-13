@@ -1,0 +1,244 @@
+$ bash scripts/train.sh --model ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/qwen3-0.6b-base --model_abbr qwen-3-0.6b --task metamath:640 --peft LoRA --rank 128 --gpus 0 --output_home ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/work --output_path ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/work/output/LoRA-lr2.0000e-4-s1 --timestamp 20261213-183110 --data ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/pissa-dataset --lr 2.0000e-4 --bs 64 --per_bs 1 --trial_id 1 --model_max_length 512
+===========Training==============
+Model: ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/qwen3-0.6b-base
+Data: ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/pissa-dataset
+Task: metamath:640
+PEFT: LoRA
+Rank: 128
+Number of train epochs: 1
+Learning rate: 2.0000e-4
+Batch size (global target): 64
+Per-device batch size: 1
+Model max length: 512
+GPUs: 0 (world_size=1)
+Grad Accum Steps: 64
+TOTAL_BATCH_SIZE (effective): 64
+Output Path: ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/work/output/LoRA-lr2.0000e-4-s1
+Time stamp: 20261213-183110
+Trial ID: 1
+================================
+[2026-12-13 18:31:11,946] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-13 18:31:14,213] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 18:31:15,368] [WARNING] [runner.py:220:fetch_hostfile] Unable to find hostfile, will proceed with training with local resources only.
+[2026-12-13 18:31:15,369] [INFO] [runner.py:610:main] cmd = ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/.venv/bin/python -u -m deepspeed.launcher.launch --world_info=eyJsb2NhbGhvc3QiOiBbMF19 --master_addr=127.0.0.1 --master_port=16971 --enable_each_rank_log=None train.py --deepspeed configs/ds_config_zero2_no_offload.json --model_name_or_path ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/qwen3-0.6b-base --full_finetune False --bf16 --init_weights True --target_modules q_proj,v_proj,k_proj,o_proj,gate_proj,down_proj,up_proj --lora_rank 128 --lora_alpha 128 --lora_dropout 0 --data_path ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/pissa-dataset --sub_task metamath:640 --dataset_split train --dataset_field instruction output --output_dir ~/Documents/code/groundtruth/papers/2602.04998-lora-lr/work/output/LoRA-lr2.0000e-4-s1 --num_train_epochs 1 --model_max_length 512 --per_device_train_batch_size 1 --gradient_accumulation_steps 64 --learning_rate 2.0000e-4 --save_strategy no --weight_decay 0.0 --warmup_ratio 0.03 --lr_scheduler_type cosine --report_to wandb --trial_id 1 --logging_steps 1
+[2026-12-13 18:31:16,653] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-13 18:31:19,000] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 18:31:20,063] [INFO] [launch.py:146:main] WORLD INFO DICT: {'localhost': [0]}
+[2026-12-13 18:31:20,063] [INFO] [launch.py:152:main] nnodes=1, num_local_procs=1, node_rank=0
+[2026-12-13 18:31:20,063] [INFO] [launch.py:163:main] global_rank_mapping=defaultdict(<class 'list'>, {'localhost': [0]})
+[2026-12-13 18:31:20,063] [INFO] [launch.py:164:main] dist_world_size=1
+[2026-12-13 18:31:20,063] [INFO] [launch.py:168:main] Setting CUDA_VISIBLE_DEVICES=0
+[2026-12-13 18:31:20,063] [INFO] [launch.py:256:main] process 233705 spawned with command: ['~/Documents/code/groundtruth/papers/2602.04998-lora-lr/.venv/bin/python', '-u', 'train.py', '--local_rank=0', '--deepspeed', 'configs/ds_config_zero2_no_offload.json', '--model_name_or_path', '~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/qwen3-0.6b-base', '--full_finetune', 'False', '--bf16', '--init_weights', 'True', '--target_modules', 'q_proj,v_proj,k_proj,o_proj,gate_proj,down_proj,up_proj', '--lora_rank', '128', '--lora_alpha', '128', '--lora_dropout', '0', '--data_path', '~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/pissa-dataset', '--sub_task', 'metamath:640', '--dataset_split', 'train', '--dataset_field', 'instruction', 'output', '--output_dir', '~/Documents/code/groundtruth/papers/2602.04998-lora-lr/work/output/LoRA-lr2.0000e-4-s1', '--num_train_epochs', '1', '--model_max_length', '512', '--per_device_train_batch_size', '1', '--gradient_accumulation_steps', '64', '--learning_rate', '2.0000e-4', '--save_strategy', 'no', '--weight_decay', '0.0', '--warmup_ratio', '0.03', '--lr_scheduler_type', 'cosine', '--report_to', 'wandb', '--trial_id', '1', '--logging_steps', '1']
+[2026-12-13 18:31:23,869] [INFO] [real_accelerator.py:260:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[2026-12-13 18:31:25,074] [INFO] [logging.py:107:log_dist] [Rank -1] [TorchCheckpointEngine] Initialized with serialization = False
+[2026-12-13 18:31:25,088] [INFO] [comm.py:821:init_distributed] cdb=None
+[2026-12-13 18:31:25,088] [INFO] [comm.py:852:init_distributed] Initializing TorchBackend in DeepSpeed with backend nccl
+===== Seed everything with seed:1 =====
+trainable params: 80,740,352 || all params: 676,790,272 || trainable%: 11.9299
+~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data/pissa-dataset/metamath:640/640
+----------------------------------------------------------------------------------------------------
+instruction:	Gracie and Joe are choosing numbers on the complex plane. Joe chooses the point $1+2i$. Gracie chooses $-1+i$. How far apart are Gracie and Joe's points?
+----------------------------------------------------------------------------------------------------
+input:	
+----------------------------------------------------------------------------------------------------
+output:	The distance between two points $(x_1,y_1)$ and $(x_2,y_2)$ in the complex plane is given by the formula $\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$.
+In this case, Joe's point is $(1,2)$ and Gracie's point is $(-1,1)$.
+So the distance between their points is $\sqrt{((-1)-(1))^2+((1)-(2))^2}=\sqrt{(-2)^2+(-1)^2}=\sqrt{4+1}=\sqrt{5}$.
+Therefore, Gracie and Joe's points are $\boxed{\sqrt{5}}$ units apart.
+The answer is: \sqrt{5}
+----------------------------------------------------------------------------------------------------
+type:	MATH_AnsAug
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+PeftModelForCausalLM(
+  (base_model): LoraModel(
+    (model): Qwen3ForCausalLM(
+      (model): Qwen3Model(
+        (embed_tokens): Embedding(151936, 1024)
+        (layers): ModuleList(
+          (0-27): 28 x Qwen3DecoderLayer(
+            (self_attn): Qwen3Attention(
+              (q_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=2048, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=2048, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (k_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (v_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (o_proj): lora.Linear(
+                (base_layer): Linear(in_features=2048, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=2048, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (q_norm): Qwen3RMSNorm((128,), eps=1e-06)
+              (k_norm): Qwen3RMSNorm((128,), eps=1e-06)
+            )
+            (mlp): Qwen3MLP(
+              (gate_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=3072, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=3072, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (up_proj): lora.Linear(
+                (base_layer): Linear(in_features=1024, out_features=3072, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=1024, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=3072, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (down_proj): lora.Linear(
+                (base_layer): Linear(in_features=3072, out_features=1024, bias=False)
+                (lora_dropout): ModuleDict(
+                  (default): Identity()
+                )
+                (lora_A): ModuleDict(
+                  (default): Linear(in_features=3072, out_features=128, bias=False)
+                )
+                (lora_B): ModuleDict(
+                  (default): Linear(in_features=128, out_features=1024, bias=False)
+                )
+                (lora_embedding_A): ParameterDict()
+                (lora_embedding_B): ParameterDict()
+                (lora_magnitude_vector): ModuleDict()
+              )
+              (act_fn): SiLU()
+            )
+            (input_layernorm): Qwen3RMSNorm((1024,), eps=1e-06)
+            (post_attention_layernorm): Qwen3RMSNorm((1024,), eps=1e-06)
+          )
+        )
+        (norm): Qwen3RMSNorm((1024,), eps=1e-06)
+        (rotary_emb): Qwen3RotaryEmbedding()
+      )
+      (lm_head): Linear(in_features=1024, out_features=151936, bias=False)
+    )
+  )
+)
+~/Documents/code/groundtruth/papers/2602.04998-lora-lr/third_party/lr-matters-lora/run-lora/train.py:427: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(model=model, tokenizer=tokenizer, args=script_args, **data_module)
+[WARNING|trainer.py:985] 2026-12-13 18:31:28,392 >> The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 64. Using DeepSpeed's value.
+
+  0%|          | 0/10 [00:00<?, ?it/s]
+ 10%|█         | 1/10 [00:25<03:50, 25.57s/it]
+                                              
+{'loss': 0.4554, 'grad_norm': 2.1193411350250244, 'learning_rate': 0.0, 'epoch': 0.1}
+
+ 10%|█         | 1/10 [00:25<03:50, 25.57s/it]
+ 20%|██        | 2/10 [00:36<02:14, 16.86s/it]
+                                              
+{'loss': 0.4511, 'grad_norm': 2.0407698154449463, 'learning_rate': 0.0002, 'epoch': 0.2}
+
+ 20%|██        | 2/10 [00:36<02:14, 16.86s/it]
+ 30%|███       | 3/10 [00:50<01:47, 15.41s/it]
+                                              
+{'loss': 0.3295, 'grad_norm': 1.0469475984573364, 'learning_rate': 0.00019396926207859084, 'epoch': 0.3}
+
+ 30%|███       | 3/10 [00:50<01:47, 15.41s/it]
+ 40%|████      | 4/10 [01:07<01:37, 16.28s/it]
+                                              
+{'loss': 0.2342, 'grad_norm': 0.5293424725532532, 'learning_rate': 0.0001766044443118978, 'epoch': 0.4}
+
+ 40%|████      | 4/10 [01:07<01:37, 16.28s/it]
+ 50%|█████     | 5/10 [01:28<01:30, 18.10s/it]
+                                              
+{'loss': 0.2378, 'grad_norm': 0.4298023283481598, 'learning_rate': 0.00015000000000000001, 'epoch': 0.5}
+
+ 50%|█████     | 5/10 [01:28<01:30, 18.10s/it]
+ 60%|██████    | 6/10 [01:52<01:20, 20.07s/it]
+                                              
+{'loss': 0.2279, 'grad_norm': 0.40930989384651184, 'learning_rate': 0.00011736481776669306, 'epoch': 0.6}
+
+ 60%|██████    | 6/10 [01:52<01:20, 20.07s/it]
+ 70%|███████   | 7/10 [02:18<01:05, 21.83s/it]
+                                              
+{'loss': 0.218, 'grad_norm': 0.3391914963722229, 'learning_rate': 8.263518223330697e-05, 'epoch': 0.7}
+
+ 70%|███████   | 7/10 [02:18<01:05, 21.83s/it]
+ 80%|████████  | 8/10 [02:43<00:45, 22.92s/it]
+                                              
+{'loss': 0.223, 'grad_norm': 0.3368360102176666, 'learning_rate': 5.000000000000002e-05, 'epoch': 0.8}
+
+ 80%|████████  | 8/10 [02:43<00:45, 22.92s/it]
+ 90%|█████████ | 9/10 [03:11<00:24, 24.42s/it]
+                                              
+{'loss': 0.2012, 'grad_norm': 0.3155995011329651, 'learning_rate': 2.339555568810221e-05, 'epoch': 0.9}
+
+ 90%|█████████ | 9/10 [03:11<00:24, 24.42s/it]
+100%|██████████| 10/10 [03:39<00:00, 25.62s/it]
+                                               
+{'loss': 0.2, 'grad_norm': 0.2938939034938812, 'learning_rate': 6.030737921409169e-06, 'epoch': 1.0}
+
+100%|██████████| 10/10 [03:39<00:00, 25.62s/it]
+                                               
+{'train_runtime': 219.5794, 'train_samples_per_second': 2.915, 'train_steps_per_second': 0.046, 'train_loss': 0.2778209805488586, 'epoch': 1.0}
+
+100%|██████████| 10/10 [03:39<00:00, 25.62s/it]
+100%|██████████| 10/10 [03:39<00:00, 21.96s/it]
+[rank0]:[W1213 18:35:11.669360054 ProcessGroupNCCL.cpp:1479] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[2026-12-13 18:35:14,090] [INFO] [launch.py:351:main] Process 233705 exits successfully.
