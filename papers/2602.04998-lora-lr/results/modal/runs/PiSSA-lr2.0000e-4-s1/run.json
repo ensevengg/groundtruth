@@ -1,0 +1,23 @@
+{
+  "method": "PiSSA",
+  "lr": "2.0000e-4",
+  "seed": 1,
+  "rank": 128,
+  "bs": 64,
+  "per_bs": 16,
+  "task": "metamath",
+  "eval_bs": 800,
+  "skip_eval": false,
+  "upstream": "/root/repro/third_party/lr-matters-lora/run-lora",
+  "data": "/root/repro/data",
+  "work": "/tmp/work",
+  "out": "/vol/runs",
+  "started": "20261213-135348",
+  "train_seconds": 2845.2601640224457,
+  "eval_seconds": 313.8066303730011,
+  "perf": {
+    "math": 0.2502,
+    "gsm8k": 0.6277
+  },
+  "accuracy": 43.895
+}
