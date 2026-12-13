@@ -1,4 +1,4 @@
-"""Draw results/lr_matters.png: uv run --no-project --with matplotlib python plot.py"""
+"""Draw results/lr_matters.png, and its left panel alone as results/lr_sweep.png: uv run --no-project --with matplotlib python plot.py"""
 
 import json
 import statistics as st
@@ -21,19 +21,25 @@ BLUE, ORANGE, GREY, INK = "#2a78d6", "#eb6834", "#b4b4ae", "#333333"
 COLOR = {"LoRA": BLUE, "PiSSA": ORANGE}
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#c8c8c4",
                      "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK})
-fig, (a, b) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=150, gridspec_kw={"width_ratios": [1.25, 1]})
 
-for m, y in SWEEP.items():
-    a.plot(LR, y, color=COLOR.get(m, GREY), lw=2 if m in COLOR else 1.3, zorder=3 if m in COLOR else 2,
-           label=f"{m}, paper" if m in COLOR else ("DoRA, Init[AB], MiLoRA, paper" if m == "DoRA" else None))
-for i, (k, v) in enumerate(json.loads((HERE / "results/claim_results.json").read_text())["measured"].items()):
-    m, lr = k.split("@")
-    a.plot(float(lr), v["accuracy"], "o", ms=9, color=COLOR.get(m, "#77776f"), mec="white", mew=1.5, zorder=5)
-a.plot([], [], "o", ms=8, color="#77776f", label="our runs (one seed), same colours")
-a.set(xscale="log", xlim=(1e-5, 8e-4), ylim=(34, 52), xlabel="learning rate (log scale)",
-      ylabel="accuracy, mean of GSM8K and MATH (%)")
-a.set_title("Same peak height, different learning rate", loc="left", fontweight="bold")
-a.legend(frameon=False, loc="lower left", fontsize=9)
+def draw_sweep(a):
+    for m, y in SWEEP.items():
+        a.plot(LR, y, color=COLOR.get(m, GREY), lw=2 if m in COLOR else 1.3, zorder=3 if m in COLOR else 2,
+               label=f"{m}, paper" if m in COLOR else ("DoRA, Init[AB], MiLoRA, paper" if m == "DoRA" else None))
+    for i, (k, v) in enumerate(json.loads((HERE / "results/claim_results.json").read_text())["measured"].items()):
+        m, lr = k.split("@")
+        a.plot(float(lr), v["accuracy"], "o", ms=9, color=COLOR.get(m, "#77776f"), mec="white", mew=1.5, zorder=5)
+    a.plot([], [], "o", ms=8, color="#77776f", label="our runs (one seed), same colours")
+    a.set(xscale="log", xlim=(1e-5, 8e-4), ylim=(34, 52), xlabel="learning rate (log scale)",
+          ylabel="accuracy, mean of GSM8K and MATH (%)")
+    a.set_title("Same peak height, different learning rate", loc="left", fontweight="bold")
+    a.legend(frameon=False, loc="lower left", fontsize=9)
+    a.grid(axis="y", color="#e6e6e2", lw=.8)
+    a.set_axisbelow(True)
+
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=150, gridspec_kw={"width_ratios": [1.25, 1]})
+draw_sweep(a)
 
 W = 25
 for name, color, style, label in (("PiSSA-lr2.0000e-4", ORANGE, "-", "PiSSA at 2e-4, scores 43.90"),
@@ -45,8 +51,12 @@ for name, color, style, label in (("PiSSA-lr2.0000e-4", ORANGE, "-", "PiSSA at 2
 b.set(ylim=(.14, .34), xlabel="training step (each point averages 25 steps)", ylabel="training loss")
 b.set_title("PiSSA at LoRA's rate jumps early on (our runs)", loc="left", fontweight="bold")
 b.legend(frameon=False, fontsize=9)
-for ax in (a, b):
-    ax.grid(axis="y", color="#e6e6e2", lw=.8)
-    ax.set_axisbelow(True)
+b.grid(axis="y", color="#e6e6e2", lw=.8)
+b.set_axisbelow(True)
 fig.tight_layout()
 fig.savefig(HERE / "results/lr_matters.png")
+
+fig, a = plt.subplots(figsize=(8, 4.6), dpi=150)
+draw_sweep(a)
+fig.tight_layout()
+fig.savefig(HERE / "results/lr_sweep.png")

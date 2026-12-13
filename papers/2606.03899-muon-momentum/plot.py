@@ -9,11 +9,14 @@ import matplotlib.pyplot as plt
 HERE = Path(__file__).resolve().parent
 RUNS = HERE / "results" / "modal" / "runs"
 PAPER = {"pre": 2.9696, "post": 3.1568, "flat": 3.2402}
-STYLE = {"pre": ("Pre-polar O(M_t), standard Muon", "#2a6fdb"),
-         "post": ("Post-polar, momentum over O(G_t)", "#e8743b"),
-         "flat": ("Polar-only O(G_t), no momentum", "#7a7a7a")}
+STYLE = {"pre": ("average, then orthogonalize (standard Muon)", "#2a78d6"),
+         "post": ("orthogonalize, then average", "#eb6834"),
+         "flat": ("orthogonalize only, no momentum", "#77776f")}
+INK = "#333333"
+plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#c8c8c4",
+                     "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK})
 
-fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=150)
+fig, ax = plt.subplots(figsize=(8, 4.6), dpi=150)
 def evals(run):
     ev = {}
     for line in (RUNS / run / "log.jsonl").read_text().splitlines():
@@ -30,15 +33,16 @@ for p, (label, color) in STYLE.items():
     for e in runs:
         ax.plot(s, [e[k] for k in s], "-", color=color, alpha=0.3, lw=1)
     mean = [sum(e[k] for e in runs) / len(runs) for k in s]
-    ax.plot(s, mean, "o-", color=color, label=f"{label} (ours, mean of {len(runs)} seeds: {mean[-1]:.3f})")
+    ax.plot(s, mean, "o-", color=color, lw=2, label=f"{label}: {mean[-1]:.3f}")
     ax.plot([3000], [PAPER[p]], marker="*", ms=13, color=color, ls="none")
-ax.plot([], [], "*", color="k", ms=11, ls="none", label="paper, Table 6 (step 3000)")
+ax.plot([], [], "*", color=INK, ms=11, ls="none", label="paper's final values, same colours")
 ax.set_xlabel("training step")
-ax.set_ylabel("C4 validation loss (true token mean)")
+ax.set_ylabel("validation loss on C4 (lower is better)")
 ax.set_ylim(2.9, 4.4)
-ax.set_title("LLaMA-350M on C4, H100: mean of 3 seeds (faint: each seed)")
-ax.grid(alpha=0.3)
-ax.legend(fontsize=8)
+ax.set_title("Standard Muon stays lowest throughout", loc="left", fontweight="bold")
+ax.grid(axis="y", color="#e6e6e2", lw=.8)
+ax.set_axisbelow(True)
+ax.legend(frameon=False, fontsize=9, title="our runs, mean of 3 seeds: final loss", title_fontsize=9, alignment="left")
 fig.tight_layout()
 fig.savefig(HERE / "results" / "val_loss_curves.png")
 print("wrote results/val_loss_curves.png")
