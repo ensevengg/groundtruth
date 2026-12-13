@@ -1,0 +1,95 @@
+{
+  "arxiv_id": "2602.04998",
+  "claim_source": "Table 7, page 37",
+  "metric": "mean of GSM8K and MATH accuracy (%), Qwen3-0.6B-Base, rank 128, batch 64, 100k MetaMathQA examples",
+  "criterion": "refuted if a tuned variant differs from LoRA's peak by clearly more than about 1 point, or if PiSSA at 2e-4 is within seed noise of its own peak",
+  "reported": {
+    "LoRA@2.0000e-5": {
+      "accuracy": 48.37,
+      "std": 0.19,
+      "seeds": 3
+    },
+    "LoRA@2.0000e-4": {
+      "accuracy": 49.6,
+      "std": 0.18,
+      "seeds": 3
+    },
+    "PiSSA@2.0000e-5": {
+      "accuracy": 49.43,
+      "std": 0.19,
+      "seeds": 3
+    },
+    "PiSSA@2.0000e-4": {
+      "accuracy": 43.84,
+      "std": 0.28,
+      "seeds": 3
+    },
+    "DoRA@1.1247e-4": {
+      "accuracy": 49.45,
+      "std": 0.25,
+      "seeds": 3
+    },
+    "InitAB@1.1247e-4": {
+      "accuracy": 49.29,
+      "std": 0.23,
+      "seeds": 3
+    },
+    "MiLoRA@6.3246e-5": {
+      "accuracy": 49.17,
+      "std": 0.38,
+      "seeds": 3
+    }
+  },
+  "measured": {
+    "LoRA@2.0000e-5": {
+      "accuracy": 48.28,
+      "seeds": 1,
+      "gsm8k": 63.38,
+      "math": 33.18
+    },
+    "LoRA@2.0000e-4": {
+      "accuracy": 49.97,
+      "seeds": 1,
+      "gsm8k": 67.63,
+      "math": 32.3
+    },
+    "PiSSA@2.0000e-5": {
+      "accuracy": 49.05,
+      "seeds": 1,
+      "gsm8k": 66.03,
+      "math": 32.06
+    },
+    "PiSSA@2.0000e-4": {
+      "accuracy": 43.9,
+      "seeds": 1,
+      "gsm8k": 62.77,
+      "math": 25.02
+    },
+    "DoRA@1.1247e-4": {
+      "accuracy": 49.7,
+      "seeds": 1,
+      "gsm8k": 66.03,
+      "math": 33.38
+    },
+    "InitAB@1.1247e-4": {
+      "accuracy": 49.13,
+      "seeds": 1,
+      "gsm8k": 66.26,
+      "math": 32.0
+    },
+    "MiLoRA@6.3246e-5": {
+      "accuracy": 49.02,
+      "seeds": 1,
+      "gsm8k": 65.2,
+      "math": 32.84
+    }
+  },
+  "gap_to_lora_at_best_lr": {
+    "DoRA": -0.26,
+    "InitAB": -0.84,
+    "PiSSA": -0.92,
+    "MiLoRA": -0.95
+  },
+  "pissa_2e-4_minus_2e-5": -5.15,
+  "verdict_by_criterion": "verified"
+}

@@ -1,0 +1,17 @@
+{
+  "method": "LoRA",
+  "lr": "2.0000e-4",
+  "seed": 1,
+  "rank": 128,
+  "bs": 64,
+  "per_bs": 1,
+  "task": "metamath:640",
+  "eval_bs": 800,
+  "skip_eval": true,
+  "upstream": "~/Documents/code/groundtruth/papers/2602.04998-lora-lr/third_party/lr-matters-lora/run-lora",
+  "data": "~/Documents/code/groundtruth/papers/2602.04998-lora-lr/data",
+  "work": "~/Documents/code/groundtruth/papers/2602.04998-lora-lr/work",
+  "out": "results/laptop_dev",
+  "started": "20261213-183110",
+  "train_seconds": 249.35471200942993
+}

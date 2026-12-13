@@ -1,0 +1,23 @@
+{
+  "method": "DoRA",
+  "lr": "1.1247e-4",
+  "seed": 1,
+  "rank": 128,
+  "bs": 64,
+  "per_bs": 16,
+  "task": "metamath",
+  "eval_bs": 800,
+  "skip_eval": false,
+  "upstream": "/root/repro/third_party/lr-matters-lora/run-lora",
+  "data": "/root/repro/data",
+  "work": "/tmp/work",
+  "out": "/vol/runs",
+  "started": "20261213-142322",
+  "train_seconds": 2018.041053533554,
+  "eval_seconds": 186.38695120811462,
+  "perf": {
+    "math": 0.3338,
+    "gsm8k": 0.6603
+  },
+  "accuracy": 49.705
+}

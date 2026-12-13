@@ -1,0 +1,23 @@
+[
+  {
+    "loss": 0.4385,
+    "grad_norm": 9.489480018615723,
+    "learning_rate": 0.0,
+    "epoch": 0.3333333333333333,
+    "step": 1
+  },
+  {
+    "loss": 0.4658,
+    "grad_norm": 9.756831169128418,
+    "learning_rate": 2e-05,
+    "epoch": 0.6666666666666666,
+    "step": 2
+  },
+  {
+    "loss": 0.3553,
+    "grad_norm": 5.954111099243164,
+    "learning_rate": 1e-05,
+    "epoch": 1.0,
+    "step": 3
+  }
+]
